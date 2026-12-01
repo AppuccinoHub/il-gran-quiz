@@ -443,7 +443,7 @@ function paintHost(){
 
  ['liveCode','liveCodeBoard'].forEach(function(id){var n=document.getElementById(id);if(n)n.textContent=code;});
  ['liveStatus','liveStatusBoard'].forEach(function(id){var n=document.getElementById(id);if(n)n.textContent=status;});
- var lu=document.getElementById('liveJoinUrl');if(lu)lu.textContent=url.replace(/^https?:\/\//,'');
+ var lu=document.getElementById('liveJoinUrl');if(lu)lu.textContent=url.replace(/^https?:\/\//,'').replace('?','\u200b?');
  var qr1=document.getElementById('liveQR');if(qr1&&host.code&&qr1.getAttribute('data-code')!==host.code){qr1.setAttribute('data-code',host.code);qrFill(qr1,url,180);}
  var qr2=document.getElementById('liveQRBoard');if(qr2&&host.code&&qr2.getAttribute('data-code')!==host.code){qr2.setAttribute('data-code',host.code);qrFill(qr2,url,108);}
 
