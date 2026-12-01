@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!--
+  Il Gran Quiz LIVE — school network test
+  Original work created by Assunta Scotto, December 1, 2026.
+  © 2026 Assunta Scotto. All rights reserved.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Assunta Scotto">
+<meta name="copyright" content="© 2026 Assunta Scotto. Created December 1, 2026.">
+<title>Il Gran Quiz LIVE · network test</title>
+<style>
+:root{--navy:#050e30;--navy2:#0e2468;--gold:#f6c744;--gold2:#ffe38a;--green:#27c47a;--red:#ff6b75;--ink:#f4f7ff;--mute:#a9bbee;--line:#3a56b5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% -10%,#1a3bb0 0,var(--navy2) 38%,var(--navy) 80%);background-attachment:fixed;display:flex;justify-content:center;padding:24px 14px}
+.wrap{width:min(680px,100%)}
+h1{color:var(--gold);font-size:clamp(30px,6vw,46px);margin:0 0 4px;text-shadow:0 3px 0 #8a6200}
+.sub{color:var(--mute);font-weight:700;margin-bottom:18px}
+.card{background:rgba(255,255,255,.07);border:1.5px solid #2c4296;border-radius:16px;padding:18px;margin-bottom:14px}
+button{font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(#ffdf7a,var(--gold));color:#2a1f00;border:0;border-radius:12px;padding:14px 26px;font-size:18px;box-shadow:0 4px 0 #b88a12}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:rgba(255,255,255,.06);color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-size:15px;padding:10px 18px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #243a8f;align-items:center}
+.row:last-child{border-bottom:0}
+.name{font-weight:800}
+.note{color:var(--mute);font-size:13px;font-weight:600}
+.st{font-weight:800;white-space:nowrap}
+.ok{color:var(--green)}.bad{color:var(--red)}.wait{color:var(--mute)}
+#verdict{font-size:20px;font-weight:800;line-height:1.35}
+textarea{width:100%;min-height:150px;margin-top:10px;font:13px ui-monospace,Menlo,monospace;background:#091650;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px}
+.stamp{margin-top:18px;color:#6f84cc;font-size:11px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Network test</h1>
+  <div class="sub">Il Gran Quiz LIVE · open this on a student Chromebook at school, then press Run test.</div>
+
+  <div class="card">
+    <button id="run">Run test</button>
+    <span class="note" id="hint" style="margin-left:12px">Takes about 15 seconds.</span>
+  </div>
+
+  <div class="card" id="results"></div>
+
+  <div class="card" id="vcard" style="display:none">
+    <div id="verdict"></div>
+    <div class="note" style="margin-top:8px">To send me the results: press Copy results, then paste them into your chat with Claude.</div>
+    <textarea id="out" readonly></textarea>
+    <div style="margin-top:10px"><button class="ghost" id="copy">Copy results</button> <span class="note" id="copied"></span></div>
+  </div>
+
+  <div class="stamp">Il Gran Quiz LIVE · created by Assunta Scotto · Dec 1, 2026</div>
+</div>
+
+<script>
+(function(){
+function $(s){return document.querySelector(s);}
+var TESTS=[
+ {id:'self',name:'This page (your own site)',note:'Where the game would live',kind:'self',need:true},
+ {id:'fbjs',name:'Firebase code library',note:'www.gstatic.com',kind:'script',url:'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',need:true},
+ {id:'rtdb',name:'Firebase live database',note:'firebaseio.com',kind:'fetch',url:'https://igq-nettest-5821.firebaseio.com/.json',need:true},
+ {id:'auth',name:'Google sign-in service',note:'identitytoolkit.googleapis.com',kind:'fetch',url:'https://identitytoolkit.googleapis.com/',need:true},
+ {id:'tok',name:'Google token service',note:'securetoken.googleapis.com',kind:'fetch',url:'https://securetoken.googleapis.com/',need:true},
+ {id:'ws',name:'Live connection (WebSocket)',note:'Faster live play. Not required.',kind:'ws',url:'wss://ws.postman-echo.com/raw',need:false},
+ {id:'sb',name:'Supabase (backup option)',note:'supabase.co',kind:'fetch',url:'https://igqnettest5821.supabase.co/',need:false},
+ {id:'cf',name:'Cloudflare Workers (backup option)',note:'workers.dev',kind:'fetch',url:'https://igq-nettest-5821.workers.dev/',need:false},
+ {id:'ably',name:'Ably (backup option)',note:'realtime.ably.net',kind:'fetch',url:'https://rest.ably.io/time',need:false}
+];
+var res={};
+function draw(){
+ var h='';
+ TESTS.forEach(function(t){
+  var r=res[t.id],cls='wait',txt='waiting';
+  if(r){cls=r.ok?'ok':'bad';txt=(r.ok?'OK':'BLOCKED')+(r.ms!=null?' · '+r.ms+' ms':'');}
+  h+='<div class="row"><div><div class="name">'+t.name+(t.need?'':' <span class="note">(optional)</span>')+'</div><div class="note">'+t.note+'</div></div><div class="st '+cls+'">'+txt+'</div></div>';
+ });
+ $('#results').innerHTML=h;
+}
+function timeout(ms,p){return new Promise(function(ok){var done=false;var t=setTimeout(function(){if(!done){done=true;ok({ok:false,ms:null});}},ms);p.then(function(v){if(!done){done=true;clearTimeout(t);ok(v);}});});}
+function run(t){
+ var t0=Date.now();
+ if(t.kind==='self')return Promise.resolve({ok:true,ms:0});
+ if(t.kind==='fetch'){
+  return timeout(7000,fetch(t.url,{mode:'no-cors',cache:'no-store'}).then(function(){return{ok:true,ms:Date.now()-t0};},function(){return{ok:false,ms:null};}));
+ }
+ if(t.kind==='script'){
+  return timeout(7000,new Promise(function(ok){var s=document.createElement('script');s.src=t.url;s.onload=function(){ok({ok:true,ms:Date.now()-t0});};s.onerror=function(){ok({ok:false,ms:null});};document.head.appendChild(s);}));
+ }
+ if(t.kind==='ws'){
+  return timeout(7000,new Promise(function(ok){try{var w=new WebSocket(t.url);w.onopen=function(){var r={ok:true,ms:Date.now()-t0};try{w.close();}catch(e){}ok(r);};w.onerror=function(){ok({ok:false,ms:null});};}catch(e){ok({ok:false,ms:null});}}));
+ }
+ return Promise.resolve({ok:false,ms:null});
+}
+function verdict(){
+ var must=TESTS.filter(function(t){return t.need;}),fail=must.filter(function(t){return !res[t.id]||!res[t.id].ok;});
+ var v=$('#verdict');
+ if(!fail.length){v.className='ok';v.textContent='Live play should work here. Firebase is reachable.';}
+ else{
+  var alt=TESTS.filter(function(t){return !t.need&&t.id!=='ws'&&res[t.id]&&res[t.id].ok;}).map(function(t){return t.name;});
+  v.className='bad';
+  v.textContent='Firebase looks blocked on this network ('+fail.map(function(t){return t.name;}).join(', ')+').'+(alt.length?' Backup options that did get through: '+alt.join(', ')+'.':' No backup option got through either.');
+ }
+ var lines=['Il Gran Quiz LIVE network test · '+new Date().toString(),'Page: '+location.href,'Browser: '+navigator.userAgent,'Screen: '+screen.width+'x'+screen.height,'Online: '+navigator.onLine,''];
+ TESTS.forEach(function(t){var r=res[t.id];lines.push((r&&r.ok?'OK      ':'BLOCKED ')+t.name+(t.need?'':' (optional)')+(r&&r.ms!=null?' '+r.ms+'ms':''));});
+ lines.push('','Verdict: '+v.textContent);
+ $('#out').value=lines.join('\n');$('#vcard').style.display='block';
+}
+$('#run').addEventListener('click',function(){
+ var b=$('#run');b.disabled=true;res={};$('#vcard').style.display='none';draw();$('#hint').textContent='Testing...';
+ var jobs=TESTS.map(function(t){return run(t).then(function(r){res[t.id]=r;draw();});});
+ Promise.all(jobs).then(function(){b.disabled=false;$('#hint').textContent='Done. You can run it again.';verdict();});
+});
+$('#copy').addEventListener('click',function(){
+ var t=$('#out');t.focus();t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+ if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){$('#copied').textContent='Copied.';},function(){$('#copied').textContent='Select the text and copy it by hand.';});return;}
+ $('#copied').textContent=ok?'Copied.':'Select the text and copy it by hand.';
+});
+draw();
+})();
+</script>
+</body>
+</html>

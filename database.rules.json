@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        "hostUid": {
+          ".write": "auth != null && (!data.exists() || data.val() === auth.uid)",
+          ".validate": "newData.isString() && newData.val().length < 64"
+        },
+        "pub": {
+          ".write": "auth != null && root.child('rooms').child($room).child('hostUid').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length < 30000"
+        },
+        "join": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name','t']) && newData.child('name').isString() && newData.child('name').val().length <= 20"
+          }
+        },
+        "ans": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['seq','n','k','v']) && newData.child('v').isString() && newData.child('v').val().length <= 60"
+          }
+        },
+        "req": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['seq','n','what'])"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
