@@ -271,7 +271,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
       <p class="hint">Each team wagers some or all of its points. Teams that have 0 points can wager 0 and still play.</p>
       <div class="wagers" id="wagers"></div>
       <div class="err" id="wErr"></div>
-      <div class="cfoot"><button class="btn ghost" id="fBack">Back to board</button><button class="btn" id="fLock">Lock wagers and show clue</button></div>
+      <div class="cfoot"><button class="btn ghost" id="fBack">Back to board</button><button class="btn ghost" id="fSkip">Skip bonus round</button><button class="btn" id="fLock">Lock wagers and show clue</button></div>
     </div>
     <div id="fClueBox" style="display:none">
       <div class="timer" style="margin:0 auto 10px"><div class="bar"><i id="fBar"></i></div><div class="tnum" id="fNum">60</div>
@@ -645,7 +645,7 @@ function renderBoard(){
   t.disabled=used;t.setAttribute('aria-label',B().cats[c].name+' '+VALUES[r]+(used?' (used)':''));
   t.addEventListener('click',function(){openClue(c,r);});b.appendChild(t);})(c,r);}}
  var stuM=state.mode==='student';
- $('#finalBtn').textContent=stuM?'Finish and get my code':'Finish game';
+ $('#finalBtn').textContent=stuM?'Finish and get my code':'Bonus round';
  $('#editBtn').style.display=stuM?'none':'';
  $('#finalBtn').classList.toggle('pulse',allUsed());
  renderScore();
@@ -681,7 +681,10 @@ $('#newBtn').addEventListener('click',function(){
   state=null;refreshSetup();show(stu?'stuSetup':'setup');
  },'Start new game');
 });
-$('#finalBtn').addEventListener('click',function(){if(state.mode==='student'){finishStudent();return;}var left=30-Object.keys(state.used).length;ask(left>0?'There are '+left+' tiles left. Finish the game now?':'Finish the game and see the winner?',function(){showWinner();},'Finish game');});
+$('#finalBtn').addEventListener('click',function(){if(state.mode==='student'){finishStudent();return;}var left=30-Object.keys(state.used).length;
+ var f=B().final;
+ if(f&&f.q&&f.a){ask(left>0?'There are '+left+' tiles left. Go to the bonus round now?':'All tiles are played. Start the bonus round?',function(){openFinal();},'Bonus round');}
+ else ask(left>0?'There are '+left+' tiles left. Finish the game now?':'Finish the game and see the winner?',function(){showWinner();},'Finish game');});
 $('#soundBtn').addEventListener('click',function(){soundOn=!soundOn;$('#soundBtn').textContent='Sound: '+(soundOn?'on':'off');});
 
 /* clue */
@@ -849,6 +852,7 @@ function openFinal(){
  show('finalscr');
 }
 $('#fBack').addEventListener('click',function(){renderBoard();show('boardscr');});
+$('#fSkip').addEventListener('click',function(){ask('Skip the bonus round and show the winner?',function(){showWinner();},'Show winner');});
 $('#fLock').addEventListener('click',function(){
  var f=B().final,ws=[];
  for(var i=0;i<state.teams.length;i++){
