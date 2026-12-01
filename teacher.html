@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<!--
+  IL GRAN QUIZ — Italian review game (projected + student versions)
+  Original work created by Assunta Scotto, November 24 to December 1, 2026.
+  © 2026 Assunta Scotto. All rights reserved.
+  If you are reading this on a site that is not Assunta Scotto's, it was copied without permission.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Assunta Scotto">
+<meta name="copyright" content="© 2026 Assunta Scotto. Created November 24 to December 1, 2026.">
+<title>Il Gran Quiz — projected game (teacher)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#050e30;--navy2:#0e2468;--tile:#2150c8;--tile2:#12308a;--gold:#f6c744;--gold2:#ffe38a;--green:#0aa355;--red:#d7313d;--ink:#f4f7ff;--mute:#a9bbee;--line:#3a56b5}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% -10%,#1a3bb0 0,var(--navy2) 38%,var(--navy) 80%);background-attachment:fixed;overflow-x:hidden}
+h1,h2,h3,.disp{font-family:'Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;font-weight:700;margin:0}
+.tri{height:8px;background:linear-gradient(90deg,var(--green) 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.on{display:flex}
+button{font-family:inherit;cursor:pointer}
+.btn{background:linear-gradient(#ffdf7a,var(--gold));color:#2a1f00;border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #b88a12,0 8px 18px rgba(0,0,0,.25)}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a12}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{padding:8px 15px;font-size:14px;border-radius:10px}
+.btn.big{padding:16px 30px;font-size:20px}
+.btn.green{background:linear-gradient(#2fc277,#0a8a46);color:#fff;box-shadow:0 4px 0 #05602f,0 8px 18px rgba(0,0,0,.25)}
+.btn.redb{background:linear-gradient(#e9606a,var(--red));color:#fff;box-shadow:0 4px 0 #8e1620,0 8px 18px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.err{color:#ffb4b9;font-weight:700;min-height:22px;margin-top:8px}
+.stamp{position:fixed;right:10px;bottom:5px;font-size:11px;color:#6f84cc;pointer-events:none;z-index:50;text-align:right}
+input,select,textarea{font-family:inherit;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:#091650;color:var(--ink);padding:9px 12px;width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.card{background:rgba(255,255,255,.06);border:1.5px solid #2c4296;border-radius:18px;padding:24px;width:min(620px,100%);text-align:left;backdrop-filter:blur(2px)}
+.card label{display:block;font-weight:800;margin:0 0 6px;color:var(--gold2)}
+
+#setup,#stuSetup{align-items:center;justify-content:center;text-align:center;padding:28px 16px}
+#setup h1,#stuSetup h1{font-size:clamp(52px,10vw,104px);color:var(--gold);text-shadow:0 5px 0 #8a6200,0 14px 34px rgba(0,0,0,.55);line-height:1}
+#setup .sub,#stuSetup .sub{color:var(--mute);font-size:19px;margin:8px 0 24px;font-weight:700}
+.field{margin-bottom:16px}
+.teamsin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 18px}
+.chk{display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:700}
+.how{background:rgba(246,199,68,.1);border:1.5px dashed var(--gold);border-radius:12px;padding:10px 16px;margin-top:12px;font-size:15px}
+.how b{color:var(--gold2);font-size:16px}
+.how ol{margin:6px 0 0;padding-left:22px}
+.how li{margin:3px 0}
+.chk label{margin:0;color:var(--ink)}
+
+#boardscr.on{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;flex-wrap:wrap}
+.top h2{font-size:clamp(22px,3vw,36px);color:var(--gold)}
+.top .bn{color:var(--mute);font-weight:800;font-size:15px;margin-left:12px}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,.85fr) repeat(5,minmax(0,1fr));gap:7px;padding:0 14px 10px;min-height:0}
+.cat{display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:linear-gradient(#2a58d6,#14338f);border:2px solid #081447;border-radius:8px;font-family:'Oswald',sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(11px,min(1.8vw,3.4vh),26px);padding:4px 6px;letter-spacing:.04em;line-height:1.1;box-shadow:inset 0 -6px 0 var(--catc,var(--gold))}
+.tile{overflow:hidden;padding:0;border:2px solid #081447;border-radius:8px;background:linear-gradient(#2655d2,#12308a);color:var(--gold);font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(18px,min(4.2vw,7.4vh),62px);text-shadow:0 3px 0 rgba(0,0,0,.45);transition:transform .15s,filter .15s;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.tile .badge{display:block;font:800 clamp(9px,1.1vw,13px) Nunito,sans-serif;letter-spacing:.12em;color:#b9ffd7;margin-top:-2px}
+.tile.hardt .badge{color:#ffb4b9}
+.tile:hover:not(:disabled){transform:scale(1.045);filter:brightness(1.22);z-index:2}
+.tile.used{background:rgba(255,255,255,.03);border-color:transparent;cursor:default;box-shadow:none}
+#score{display:flex;gap:10px;padding:8px 14px 24px;flex-wrap:wrap;justify-content:center;background:rgba(3,8,32,.92);border-top:2px solid #243b94}
+.team{flex:1 1 140px;max-width:250px;background:rgba(255,255,255,.07);border:2px solid #2c4296;border-top:6px solid var(--tc,#2c4296);border-radius:12px;padding:6px 10px;text-align:center;position:relative;transition:transform .2s}
+.team.turn{border-color:var(--gold);border-top-color:var(--gold);background:rgba(246,199,68,.16);box-shadow:0 0 0 3px rgba(246,199,68,.28);transform:translateY(-4px)}
+.team .go{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1f00;font-weight:800;font-size:11px;padding:1px 9px;border-radius:9px;white-space:nowrap}
+.team .nm{background:none;border:0;color:var(--ink);font-weight:800;font-size:clamp(14px,1.5vw,19px);width:100%;padding:2px}
+.team .pts{font-family:'Oswald',sans-serif;font-size:clamp(24px,3.2vw,42px);color:var(--gold);line-height:1.1}
+.team .pts.neg{color:#ff8a93}
+.trow{display:grid;grid-template-columns:1.2fr auto;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+.trow .tn{font-weight:800}
+.trow .tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.trow .tb button{padding:5px 10px;font-size:13px;border-radius:8px}
+.trow .tb input{width:84px;padding:5px 8px}
+.team .adj{display:flex;gap:6px;justify-content:center;margin-top:2px}
+.team .adj button{background:#091650;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 10px;font-size:12px}
+.pulse{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(246,199,68,.4)}}
+
+#clue{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 15%,#2a52cf,#0c1f68 70%,#060f36);z-index:30;display:none;flex-direction:column;padding:14px 24px 34px;overflow:auto}
+#clue.on{display:flex;animation:pop .28s ease-out}
+@keyframes pop{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chead .tag{font-family:'Oswald',sans-serif;font-size:clamp(18px,2.4vw,30px);color:var(--gold);text-transform:uppercase}
+.who{display:inline-block;background:var(--gold);color:#2a1f00;font-weight:800;border-radius:20px;padding:5px 16px;font-size:clamp(14px,1.6vw,20px);margin-top:4px}
+.timer{display:flex;align-items:center;gap:10px;flex:1 1 260px;max-width:460px}
+.bar{flex:1;height:16px;background:#071240;border-radius:10px;overflow:hidden;border:1.5px solid var(--line)}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),#7ad56f);transition:width .1s linear}
+.bar i.low{background:linear-gradient(90deg,var(--red),#ff7a84)}
+.tnum{font-family:'Oswald',sans-serif;font-size:28px;min-width:42px;text-align:right}
+.ctext{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Oswald',sans-serif;font-weight:500;font-size:clamp(26px,min(5vw,9vh),72px);line-height:1.25;padding:16px 8px;text-shadow:0 3px 0 rgba(0,0,0,.35);min-height:24vh}
+.help{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:8px}
+.hintbox{background:rgba(0,0,0,.3);border:1.5px dashed var(--gold);border-radius:12px;padding:8px 18px;font-size:clamp(16px,2vw,24px);color:var(--gold2);font-weight:700;text-align:center;max-width:900px}
+.bank{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.chip{background:linear-gradient(#ffffff,#dfe8ff);color:#0a1a55;font-family:'Oswald',sans-serif;font-size:clamp(20px,3vw,40px);padding:6px 22px;border-radius:12px;box-shadow:0 4px 0 #8da0d8;border:3px solid transparent}
+.chip.right{border-color:var(--green);background:linear-gradient(#d9ffe8,#a8f0c6)}
+.helpbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cans{text-align:center;font-family:'Oswald',sans-serif;font-size:clamp(26px,4vw,54px);color:var(--gold);min-height:1.3em;margin:6px 0}
+.cans.hid{visibility:hidden}
+.cfoot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.result{text-align:center;font-family:'Oswald',sans-serif;font-size:clamp(22px,3vw,40px);min-height:1.2em;margin-top:6px}
+.result.ok{color:#7dffb0}.result.no{color:#ffb4b9}
+
+.center{max-width:900px;width:100%;margin:0 auto;padding:20px 18px 60px;text-align:center}
+.center h1{font-size:clamp(40px,7vw,80px);color:var(--gold)}
+.fcat{font-family:'Oswald',sans-serif;font-size:clamp(28px,5vw,60px);margin:8px 0 22px}
+.wagers,.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;text-align:left}
+.aw{background:rgba(0,0,0,.28);border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.aw b{display:block;margin-bottom:6px}
+.aw .row{display:flex;gap:6px;justify-content:center}
+.aw.done{opacity:.65}
+.aw .res{font-weight:800;color:var(--gold2);min-height:20px}
+.hint{color:var(--mute);font-size:14px}
+.podium{display:flex;flex-direction:column;gap:10px;margin:22px auto;max-width:560px}
+.pod{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.08);border:2px solid #2c4296;border-radius:12px;padding:12px 18px;font-family:'Oswald',sans-serif;font-size:28px}
+.pod.win{border-color:var(--gold);background:rgba(246,199,68,.2);font-size:38px;color:var(--gold)}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:60;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+#editor .wrap{max-width:1100px;margin:0 auto;padding:16px 18px 80px;width:100%}
+.ecat{background:rgba(255,255,255,.06);border:1.5px solid #2c4296;border-radius:14px;padding:14px;margin:14px 0}
+.erow{display:grid;grid-template-columns:56px 1fr 220px;gap:8px;margin-top:8px;align-items:start}
+.erow span{font-family:'Oswald',sans-serif;color:var(--gold);padding-top:8px}
+.erow textarea{min-height:44px;resize:vertical}
+.erow.sub input{font-size:14px}
+.typebox{display:flex;gap:10px;justify-content:center;max-width:640px;margin:6px auto;width:100%}
+.typebox input{font-size:clamp(20px,3vw,34px);text-align:center}
+.chip.tap{cursor:pointer;transition:transform .12s,filter .12s}
+.chip.tap:hover{transform:translateY(-3px);filter:brightness(1.05)}
+.chip.wrong{border-color:var(--red);background:linear-gradient(#ffe0e3,#f7a8af)}
+@media(max-width:700px){.erow{grid-template-columns:1fr}.teamsin{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="tri"></div>
+
+<section class="screen on" id="setup">
+  <h1>Il Gran Quiz<br><small style="font-size:.45em">PROJECTED GAME</small></h1>
+  <div class="sub">Projected game · students call out answers, you click</div>
+  <div class="card">
+    <div class="field"><label for="boardSel">Choose a board</label><select id="boardSel"></select></div>
+    <div class="field"><label for="nTeams">How many teams?</label>
+      <select id="nTeams"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+    <div class="teamsin" id="teamsIn"></div>
+    <div class="field"><label for="secs">Time for each clue</label>
+      <select id="secs"><option value="0">No timer</option><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></div>
+    <div class="field"><label for="level">Difficulty</label>
+      <select id="level"><option value="easy" selected>Easy to win (free help on the 100 and 200 tiles)</option><option value="standard">Standard (free help only on 100 tiles)</option><option value="hard">Difficult (no free help, typed answers from 300 up)</option></select></div>
+    <div class="field"><label for="pin">Teacher PIN (4 or more digits, you need it to change scores)</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Choose a PIN"></div>
+    <div class="chk"><input type="checkbox" id="steal" checked><label for="steal">Steals: if a team misses, the other teams can try to steal</label></div>
+    <div class="field"><label for="stealPct">A steal is worth</label>
+      <select id="stealPct"><option value="half" selected>Half the points</option><option value="full">Full points</option></select></div>
+    <div class="chk"><input type="checkbox" id="penalty"><label for="penalty">Wrong answers lose points (off = a wrong answer is just 0)</label></div>
+    <div class="how">
+      <b>How to play</b>
+      <ol>
+        <li>Pick a board, a difficulty and your teams, then press Start.</li>
+        <li>The team marked UP NOW picks a tile. Only that team answers.</li>
+        <li>Click the answer the students call out. The game checks it and adds the points. On harder tiles there are no choices at first: students call out the answer, you press Show answer, then Correct or Not correct. Show word bank (\u221215%) gives choices to click instead.</li>
+        <li>If a team misses, the next team can try to steal (one try each; on tap tiles only while a wrong choice is still hidden).</li>
+        <li>A hint costs 25% and a word bank costs 15%.</li>
+        <li>When the board is done, press Finish game.</li>
+      </ol>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn big" id="startBtn">Start game</button>
+      <button class="btn ghost" id="resumeBtn" style="display:none">Resume saved game</button>
+      <button class="btn ghost" id="stuBtn" style="display:none">Student mode</button>
+      <button class="btn ghost" id="setupEdit">Edit clues</button>
+    </div>
+    <div class="err" id="setupErr"></div>
+  </div>
+</section>
+
+<section class="screen" id="stuSetup">
+  <h1>Il Gran Quiz<br><small style="font-size:.45em">STUDENT VERSION</small></h1>
+  <div class="sub">Student mode · play on your own laptop</div>
+  <div class="card">
+    <div class="field"><label for="sBoardSel">Choose a board</label><select id="sBoardSel"></select></div>
+    <div class="field"><label for="sSecs">Time for each clue</label>
+      <select id="sSecs"><option value="0">No timer</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select></div>
+    <div class="field"><label for="sName1">Your name</label><input id="sName1" maxlength="30" autocomplete="off" placeholder="First name and last initial"></div>
+    <div class="field"><label for="sName2">Partner's name (optional, if you share the laptop)</label><input id="sName2" maxlength="30" autocomplete="off"></div>
+    <div class="how">
+      <b>How to play</b>
+      <ol>
+        <li>Pick a tile. Every clue has a timer. On 100 and 200 tiles, tap the answer.</li>
+        <li>On harder fill-in tiles, type the answer. Accents and capitals don't matter.</li>
+        <li>On 300, 400 and 500 tiles a hint costs 25% and a word bank costs 15%.</li>
+        <li>Press Finish to get your score code. Paste it into Google Classroom.</li>
+      </ol>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn big" id="sStart">Start playing</button>
+      <button class="btn ghost" id="sResume" style="display:none">Resume my game</button>
+      <button class="btn ghost" id="sBack">Teacher setup</button>
+    </div>
+    <div class="err" id="sErr"></div>
+  </div>
+</section>
+
+<section class="screen" id="boardscr">
+  <div class="top">
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap"><h2>Il Gran Quiz Squadre</h2><span class="bn" id="boardName"></span></div>
+    <div class="acts">
+      <button class="btn small ghost" id="soundBtn">Sound: on</button>
+      <button class="btn small ghost" id="tBtn">Teacher</button>
+      <button class="btn small" id="finalBtn">Finish game</button>
+      <button class="btn small ghost" id="editBtn" style="display:none">Edit clues</button>
+      <button class="btn small ghost" id="newBtn">New game</button>
+    </div>
+  </div>
+  <div id="board"></div>
+  <div id="score"></div>
+</section>
+
+<div id="clue" role="dialog" aria-modal="true" aria-label="Clue">
+  <div class="chead">
+    <div><div class="tag" id="clueTag"></div><div class="who" id="clueWho"></div></div>
+    <div class="timer" id="cTimer"><div class="bar"><i id="cBar"></i></div><div class="tnum" id="cNum">45</div>
+      <button class="btn small ghost" id="cTog">Pause</button><button class="btn small ghost" id="cRst">Reset</button></div>
+  </div>
+  <div class="ctext" id="clueText"></div>
+  <div class="help">
+    <div class="hintbox" id="hintBox" style="display:none"></div>
+    <div class="bank" id="bank" style="display:none"></div>
+    <div class="helpbtns">
+      <button class="btn small ghost" id="hintBtn">Show hint (−25%)</button>
+      <button class="btn small ghost" id="bankBtn">Show word bank (−25%)</button>
+    </div>
+  </div>
+  <div class="hint" id="worth" style="text-align:center;font-size:17px"></div>
+  <div class="typebox" id="typeBox" style="display:none"><input id="typeIn" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type your answer"><button class="btn" id="typeBtn">Check</button></div>
+  <div class="cans hid" id="clueAns"></div>
+  <div class="result" id="clueRes"></div>
+  <div class="cfoot" id="judge">
+    <button class="btn green big" id="okBtn">Correct</button>
+    <button class="btn redb big" id="noBtn">Not correct</button>
+    <button class="btn ghost" id="revealBtn">Show answer (Space)</button>
+  </div>
+  <div class="cfoot">
+    <button class="btn ghost" id="cancelClue" style="display:none">Skip tile (0 points)</button>
+    <button class="btn small ghost" id="tBtn2">Teacher</button>
+    <button class="btn" id="doneClue" style="display:none">Back to board</button>
+  </div>
+</div>
+
+<section class="screen" id="codescr">
+  <div class="center">
+    <h1>Your score code</h1>
+    <p id="codeSum" style="font-size:20px;font-weight:800;color:var(--gold2)"></p>
+    <textarea id="codeText" readonly style="min-height:110px;font-size:18px;text-align:center"></textarea>
+    <div class="cfoot"><button class="btn big" id="codeCopy">Copy my code</button></div>
+    <div class="err" id="codeMsg" style="color:#7dffb0"></div>
+    <p class="hint">Paste this code into the Google Classroom assignment. Don't change it, or it will not check.</p>
+    <div class="cfoot"><button class="btn ghost" id="codeBack">Keep playing</button><button class="btn ghost" id="codeNew">Start over</button></div>
+  </div>
+</section>
+
+<section class="screen" id="finalscr">
+  <div class="center">
+    <h1>Final round</h1>
+    <div class="fcat" id="fCat"></div>
+    <div id="fWagerBox">
+      <p class="hint">Each team wagers some or all of its points. Teams that have 0 points can wager 0 and still play.</p>
+      <div class="wagers" id="wagers"></div>
+      <div class="err" id="wErr"></div>
+      <div class="cfoot"><button class="btn ghost" id="fBack">Back to board</button><button class="btn" id="fLock">Lock wagers and show clue</button></div>
+    </div>
+    <div id="fClueBox" style="display:none">
+      <div class="timer" style="margin:0 auto 10px"><div class="bar"><i id="fBar"></i></div><div class="tnum" id="fNum">60</div>
+        <button class="btn small ghost" id="fTog">Pause</button></div>
+      <div class="ctext" id="fText"></div>
+      <div class="cans hid" id="fAns"></div>
+      <div class="cfoot"><button class="btn" id="fReveal">Reveal answer</button></div>
+      <div class="awards" id="fAwards"></div>
+      <div class="cfoot"><button class="btn" id="fWin">Show winner</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="winscr">
+  <div class="center">
+    <h1 id="winTitle">Complimenti!</h1>
+    <div class="podium" id="podium"></div>
+    <div class="cfoot"><button class="btn ghost" id="winBack">Back to board</button><button class="btn" id="winNew">Play again</button></div>
+  </div>
+</section>
+
+<section class="screen" id="editor">
+  <div class="wrap">
+    <h1 style="color:var(--gold);font-size:44px">Edit clues</h1>
+    <p class="hint">Clues are in Italian. The hint is English help. Wrong options make the word bank (separate them with commas). The first two rows of each category show help automatically. Changes save in this browser; use the backup box to move them to another computer.</p>
+    <div class="field" style="max-width:420px"><label for="eBoard" style="font-weight:800;color:var(--gold2)">Board</label><select id="eBoard"></select></div>
+    <div class="field" style="max-width:420px"><label for="eBoardName" style="font-weight:800;color:var(--gold2)">Board name</label><input id="eBoardName" maxlength="40"></div>
+    <div id="eCats"></div>
+    <div class="ecat"><h3 style="color:var(--gold2)">Final round</h3>
+      <div class="erow" style="grid-template-columns:56px 1fr"><span>Cat.</span><input id="efCat"></div>
+      <div class="erow"><span>Clue</span><textarea id="efQ"></textarea><textarea id="efA" placeholder="Answer"></textarea></div>
+    </div>
+    <div class="ecat"><h3 style="color:var(--gold2)">Backup</h3>
+      <textarea id="backup" style="min-height:90px" placeholder="Press Show backup, then Copy. To restore, paste a backup here and press Load."></textarea>
+      <div class="cfoot" style="justify-content:flex-start"><button class="btn small ghost" id="bkMake">Show backup</button><button class="btn small ghost" id="bkCopy">Copy</button><button class="btn small ghost" id="bkLoad">Load pasted backup</button></div>
+      <div class="err" id="bkMsg"></div>
+    </div>
+    <div class="ecat"><h3 style="color:var(--gold2)">Check a student score code</h3>
+      <textarea id="chkIn" style="min-height:70px" placeholder="Paste a score code from Classroom"></textarea>
+      <div class="cfoot" style="justify-content:flex-start"><button class="btn small" id="chkBtn">Check code</button></div>
+      <div id="chkOut" style="font-weight:800;min-height:22px;margin-top:6px"></div>
+    </div>
+    <div class="err" id="eErr"></div>
+    <div class="cfoot" style="justify-content:flex-start">
+      <button class="btn" id="eSave">Save clues</button>
+      <button class="btn ghost" id="eCancel">Cancel</button>
+      <button class="btn ghost" id="eReset">Restore original clues</button>
+    </div>
+  </div>
+</section>
+
+<div id="tpanel" style="display:none;position:fixed;inset:0;background:rgba(3,8,30,.88);z-index:90;align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="width:min(720px,100%);max-height:92vh;overflow:auto;background:#0d2260">
+    <h2 style="color:var(--gold);margin-bottom:10px">Teacher panel</h2>
+    <div id="tLock">
+      <label for="tPin">Teacher PIN</label>
+      <div style="display:flex;gap:10px"><input id="tPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button class="btn" id="tUnlock">Unlock</button></div>
+      <div class="err" id="tErr"></div>
+    </div>
+    <div id="tBody" style="display:none">
+      <div id="tTeams"></div>
+      <div class="cfoot" style="justify-content:flex-start;margin:12px 0 0;flex-wrap:wrap">
+        <button class="btn small ghost" id="tUndo">Undo last tile</button>
+        <button class="btn small ghost" id="tSkip">Skip this tile (no points)</button>
+      </div>
+      <div id="tMsg" style="color:#7dffb0;font-weight:800;min-height:22px;margin-top:8px"></div>
+    </div>
+    <div class="cfoot" style="margin:14px 0 0"><button class="btn" id="tClose">Close</button></div>
+  </div>
+</div>
+<div id="dlg" style="display:none;position:fixed;inset:0;background:rgba(3,8,30,.75);z-index:80;align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="text-align:center;background:#0d2260;width:min(520px,100%)">
+    <p id="dlgMsg" style="font-size:18px;margin:0 0 18px"></p>
+    <div class="cfoot" style="margin:0"><button class="btn ghost" id="dlgNo">Cancel</button><button class="btn" id="dlgYes">OK</button></div>
+  </div>
+</div>
+<div class="stamp">Il Gran Quiz · created by Assunta Scotto · Dec 1, 2026</div>
+
+<script>window.IGQ_START='teacher';</script>
+<script>
+(function(){
+'use strict';
+var VALUES=[100,200,300,400,500];
+var TEAMCOLORS=['#e8564f','#3fa7ff','#46d17b','#f6c744','#c58bff','#ff9a3d'];
+var CATCOLORS=['#f6c744','#46d17b','#ff6b6b','#5db7ff','#c58bff','#ff9a3d'];
+function C(name,rows){return{name:name,clues:rows.map(function(r){return{q:r[0],a:r[1],h:r[2]||'',w:r.slice(3)};})};}
+
+var DEFAULT={boards:[
+ {name:'Feste e Thanksgiving',cats:[
+  C('Auguri!',[
+   ['Come si dice «Merry Christmas»?','Buon Natale','Christmas.','Buon compleanno','Buona Pasqua'],
+   ['Come si dice «Happy birthday»?','Buon compleanno','Birthday.','Buon Natale','Buon anno'],
+   ['Buon ___! (Happy New Year!)','anno','Year.','Natale','compleanno'],
+   ['___ Pasqua! (Happy Easter!)','Buona','Pasqua is feminine.','Buon','Bella'],
+   ['Tanti ___! (Best wishes!)','auguri','Wishes.','regali','anni']]),
+  C('Natale',[
+   ['Quale festa è il 25 dicembre?','Natale','Winter holiday.','Pasqua','Ferragosto'],
+   ['Dove si mettono i regali a Natale?','sotto l’albero','Under the tree.','sotto il letto','dentro la scuola'],
+   ['Il dolce di Natale con l’uvetta è il ___.','panettone','From Milano.','tiramisù','cannolo'],
+   ['La notte del 24 dicembre si chiama la ___.','Vigilia','Christmas Eve.','Pasqua','Befana'],
+   ['Il 6 gennaio arriva la ___.','Befana','A friendly old woman.','Pasquetta','Vigilia']]),
+  C('Pasqua e Carnevale',[
+   ['Che cosa mangiano i bambini a Pasqua?','l’uovo di cioccolato','Sweet surprise.','la pasta','il pane'],
+   ['Quale festa ha le maschere?','Carnevale','Costumes and confetti.','Natale','Pasqua'],
+   ['Il lunedì dopo Pasqua si chiama ___.','Pasquetta','Little Easter.','Pasqua','Capodanno'],
+   ['A Pasquetta molte famiglie fanno un ___ nel parco.','picnic','Eat outside.','concerto','compito'],
+   ['Il dolce di Pasqua a forma di uccello è la ___.','colomba','Dove.','torta','pizza']]),
+  C('Thanksgiving italoamericano',[
+   ['Quale animale si mangia a Thanksgiving?','il tacchino','Turkey.','il pesce','il maiale'],
+   ['Quale piatto italiano molti italoamericani mangiano a Thanksgiving?','la lasagna','Pasta first.','il sushi','la paella'],
+   ['Prima del tacchino molte famiglie mangiano la ___.','pasta','Italian first course.','frutta','torta'],
+   ['Per dolce c’è la torta di zucca e anche il ___ siciliano.','cannolo','Crispy shell, ricotta cream.','tiramisù','panettone'],
+   ['In inglese, il Giorno del Ringraziamento è ___.','Thanksgiving','Fourth Thursday of November.','Halloween','Christmas']]),
+  C('A tavola nei giorni di festa',[
+   ['Che cosa significa «la tavola»?','the table','Where we eat.','the window','the door'],
+   ['Che cosa significa «la famiglia»?','the family','People at the table.','the friends','the food'],
+   ['Quando il cibo è pronto si dice: A ___!','tavola','Come to the table.','letto','scuola'],
+   ['Il caffè piccolo e forte è l’___.','espresso','Short and strong.','cappuccino','latte'],
+   ['«Buon ___!» si dice prima di mangiare.','appetito','Enjoy your meal.','compleanno','viaggio']]),
+  C('Quanto spesso?',[
+   ['Che cosa significa «sempre»?','always','Every time.','never','sometimes'],
+   ['Che cosa significa «mai»?','never','Not ever.','always','often'],
+   ['___ mangio la pizza il venerdì. (always)','Sempre','Every Friday.','Mai','Spesso'],
+   ['Vado ___ al parco: quasi ogni giorno. (often)','spesso','Often.','mai','sempre'],
+   ['Non mangio ___ la pizza con l’ananas. (never)','mai','Non … mai.','sempre','spesso']])
+ ],final:{cat:'Feste',q:'Come si dice «Happy Easter»?',a:'Buona Pasqua'}},
+
+ {name:'A scuola',cats:[
+  C('Frasi in classe',[
+   ['Come si dice «Hello» a un’insegnante?','Buongiorno','Good morning.','Arrivederci','Grazie'],
+   ['Che cosa significa «Non capisco»?','I don’t understand','Say it when you are lost.','I don’t like','I don’t have'],
+   ['«Posso andare in ___?» (May I go to the bathroom?)','bagno','Bathroom.','classe','mensa'],
+   ['«Può ___, per favore?» (Can you repeat, please?)','ripetere','To repeat.','scrivere','aprire'],
+   ['«Come si ___ «book» in italiano?»','dice','To say.','scrive','legge']]),
+  C('Gli oggetti',[
+   ['Che cosa significa «il libro»?','the book','To read.','the pen','the desk'],
+   ['Che cosa significa «la penna»?','the pen','To write.','the pencil','the eraser'],
+   ['Scrivo sul ___ con la penna.','quaderno','Notebook.','banco','zaino'],
+   ['Metto i libri nello ___.','zaino','Backpack.','banco','armadio'],
+   ['L’insegnante scrive sulla ___.','lavagna','Board.','finestra','porta']]),
+  C('Le materie',[
+   ['Che cosa significa «la matematica»?','math','Numbers.','art','music'],
+   ['Che cosa significa «la storia»?','history','The past.','science','geography'],
+   ['Nella lezione di ___ studio le parole italiane.','italiano','Language class.','musica','scienze'],
+   ['Nella lezione di ___ dipingo e disegno.','arte','Painting.','storia','matematica'],
+   ['Nella lezione di ___ corro e gioco.','ginnastica','Gym.','scienze','musica']]),
+  C('I verbi della scuola',[
+   ['Che cosa significa «studiare»?','to study','Homework.','to eat','to swim'],
+   ['Che cosa significa «ascoltare»?','to listen','Use your ears.','to speak','to write'],
+   ['Io ___ i compiti. (fare)','faccio','Irregular verb.','fai','fa'],
+   ['Tu ___ la lezione. (studiare)','studi','One i is enough.','studio','studia'],
+   ['Noi ___ la lezione. (ascoltare)','ascoltiamo','Ends in -iamo.','ascoltate','ascoltano']]),
+  C('Una giornata',[
+   ['Che cosa significa «la mattina»?','the morning','Early.','the evening','the night'],
+   ['Che cosa significa «la sera»?','the evening','After dinner.','the morning','the afternoon'],
+   ['Il pranzo è a ___.','mezzogiorno','Noon.','mezzanotte','sera'],
+   ['Mangio la ___ la mattina.','colazione','Breakfast.','cena','merenda'],
+   ['La scuola finisce nel ___.','pomeriggio','Afternoon.','mattino','sera']]),
+  C('Chi è a scuola?',[
+   ['Chi insegna?','l’insegnante','Teacher.','lo studente','il cuoco'],
+   ['Chi studia?','lo studente','Student.','l’insegnante','il medico'],
+   ['Un ___ è un amico di classe.','compagno','Classmate.','professore','zio'],
+   ['Il ___ è il direttore della scuola.','preside','Principal.','cuoco','medico'],
+   ['La ___ è dove si mangia a scuola.','mensa','Cafeteria.','palestra','biblioteca']])
+ ],final:{cat:'Scuola',q:'Come si dice «May I go to the bathroom?»',a:'Posso andare in bagno'}},
+
+ {name:'In città e in Italia',cats:[
+  C('In città',[
+   ['Che cosa significa «la strada»?','the street','Cars drive on it.','the river','the bridge'],
+   ['Che cosa significa «il fiume»?','the river','Flowing water.','the lake','the sea'],
+   ['Sul ___ si attraversa il fiume.','ponte','Bridge.','palazzo','giardino'],
+   ['In ___ gli amici si incontrano in centro.','piazza','Town square.','casa','banca'],
+   ['Nel ___ vedo quadri e statue.','museo','Art inside.','negozio','parco']]),
+  C('Dove vado?',[
+   ['Dove compro il pane?','in panetteria','Bakery.','in farmacia','in piscina'],
+   ['Dove si compra la frutta?','al mercato','Market.','al cinema','in biblioteca'],
+   ['Vado in ___ per leggere libri.','biblioteca','Library.','banca','piscina'],
+   ['Vado in ___ per comprare le medicine.','farmacia','Pharmacy.','panetteria','palestra'],
+   ['Vado al ___ per mangiare in città.','ristorante','You order food.','stadio','cinema']]),
+  C('I mari d’Italia',[
+   ['Che cosa c’è intorno alla penisola italiana?','il mare','Water.','il deserto','la neve'],
+   ['Quanti mari principali ci sono intorno all’Italia?','quattro','Tirreno, Adriatico, Ionio, Ligure.','due','dieci'],
+   ['Il mare a est dell’Italia è il mar ___.','Adriatico','Starts with A.','Tirreno','Ionio'],
+   ['Il mare a ovest dell’Italia è il mar ___.','Tirreno','Starts with T.','Adriatico','Ionio'],
+   ['Il mare a sud-est, vicino alla Calabria, è il mar ___.','Ionio','Starts with I.','Ligure','Rosso']]),
+  C('La penisola',[
+   ['L’Italia ha la forma di uno ___.','stivale','Boot.','cappello','guanto'],
+   ['Una penisola ha l’acqua su…','tre lati','Three sides.','un lato','quattro lati'],
+   ['L’Italia è una ___.','penisola','Almost an island.','isola','montagna'],
+   ['La Sicilia è un’___.','isola','Water all around it.','penisola','montagna'],
+   ['La ___ è la seconda isola più grande d’Italia.','Sardegna','West of Italy.','Capri','Elba']]),
+  C('La bandiera',[
+   ['Quali colori ha la bandiera italiana?','verde, bianco e rosso','Green, white, red.','blu, bianco e rosso','giallo, nero e rosso'],
+   ['Quanti colori ha la bandiera italiana?','tre','Three.','due','quattro'],
+   ['La bandiera italiana si chiama il ___.','tricolore','Three colors.','stendardo','drappo'],
+   ['Nella bandiera, il bianco rappresenta la neve delle ___.','Alpi','Mountains in the north.','Ande','onde'],
+   ['Nella bandiera, il verde rappresenta le colline e le ___.','pianure','Flat land.','montagne','città']]),
+  C('Geografia',[
+   ['Quale fiume passa per Roma?','il Tevere','Rome’s river.','il Po','l’Arno'],
+   ['Quale fiume passa per Firenze?','l’Arno','Florence’s river.','il Tevere','il Po'],
+   ['Il ___ è il fiume più lungo d’Italia.','Po','Two letters.','Tevere','Arno'],
+   ['L’Etna è un ___ in Sicilia.','vulcano','It erupts.','lago','fiume'],
+   ['Il Vesuvio è vicino a ___.','Napoli','City in Campania.','Roma','Venezia']])
+ ],final:{cat:'Mare',q:'Come si chiama la forma dell’Italia?',a:'stivale'}},
+
+ {name:'Famiglia e cibo',cats:[
+  C('La famiglia',[
+   ['Che cosa significa «la madre»?','the mother','Mom.','the sister','the aunt'],
+   ['Che cosa significa «il fratello»?','the brother','Male sibling.','the father','the uncle'],
+   ['Il padre di mio padre è mio ___.','nonno','Grandfather.','zio','cugino'],
+   ['La sorella di mia madre è mia ___.','zia','Aunt.','cugina','nonna'],
+   ['I figli di mia zia sono i miei ___.','cugini','Not siblings.','fratelli','nonni']]),
+  C('Chi è?',[
+   ['Come si dice «my friend» (male)?','il mio amico','Male friend.','la mia amica','mio zio'],
+   ['Chi sono i genitori?','la madre e il padre','Parents.','i nonni e gli zii','i fratelli'],
+   ['Mio padre e mia madre sono i miei ___.','genitori','Parents.','nonni','cugini'],
+   ['Mia sorella e io siamo ___.','sorelle','Two girls.','cugini','nonne'],
+   ['Il figlio di mia madre è mio ___.','fratello','Brother.','nonno','cugino']]),
+  C('I pasti',[
+   ['Che cosa significa «la colazione»?','breakfast','Morning meal.','lunch','dinner'],
+   ['Che cosa significa «la cena»?','dinner','Evening meal.','breakfast','lunch'],
+   ['A mezzogiorno mangio il ___.','pranzo','Lunch.','cena','colazione'],
+   ['A cena mangio spesso la ___.','pasta','Italian staple.','colazione','scuola'],
+   ['Mangio il pane con il ___.','formaggio','Cheese.','latte','caffè']]),
+  C('Il cibo',[
+   ['Che cosa significa «il pane»?','bread','Baked.','milk','fruit'],
+   ['Che cosa significa «il latte»?','milk','White drink.','water','juice'],
+   ['La ___ è una mela o una banana.','frutta','Fruit.','carne','verdura'],
+   ['Il ___ è freddo e dolce.','gelato','Ice cream.','caffè','pane'],
+   ['Per la pizza si usa il ___ rosso.','pomodoro','Tomato.','limone','latte']]),
+  C('Al ristorante',[
+   ['Che cosa significa «il cameriere»?','the waiter','Brings food.','the cook','the doctor'],
+   ['Come si dice «I would like»?','Vorrei','Polite.','Prego','Grazie'],
+   ['«Il ___, per favore.» (the check)','conto','Pay.','menu','tavolo'],
+   ['«Un’acqua, per ___.»','favore','Please.','grazie','prego'],
+   ['Dopo il primo c’è il ___.','secondo','Main course.','dolce','antipasto']]),
+  C('Frasi per mangiare',[
+   ['Come si dice «Thank you»?','Grazie','Polite word.','Prego','Ciao'],
+   ['Che cosa significa «Buon appetito!»?','Enjoy your meal!','Before eating.','Good night!','Happy birthday!'],
+   ['«Mi ___ la pizza.» (I like pizza.)','piace','Singular.','piaci','piacciono'],
+   ['La ___ è la stanza dove cucino.','cucina','Kitchen.','camera','sala'],
+   ['«Ho ___!» (I’m hungry!)','fame','Hungry.','sete','sonno']])
+ ],final:{cat:'Famiglia',q:'Come si dice «my grandmother»?',a:'mia nonna'}},
+
+ {name:'Tempo, verbi e piacere',cats:[
+  C('Che tempo fa?',[
+   ['Che cosa significa «Fa caldo»?','It’s hot','Summer.','It’s cold','It’s snowing'],
+   ['Come si dice «It’s raining»?','Piove','One word.','Nevica','Fa freddo'],
+   ['D’inverno fa ___.','freddo','Brrr.','caldo','bel tempo'],
+   ['Con il sole fa ___ tempo.','bel','Nice weather.','brutto','caldo'],
+   ['Quando ___, c’è la neve.','nevica','One word.','piove','fa caldo']]),
+  C('Stagioni e mesi',[
+   ['Quale stagione è calda?','l’estate','Summer.','l’inverno','l’autunno'],
+   ['Quale stagione viene dopo l’inverno?','la primavera','Spring.','l’estate','l’autunno'],
+   ['In ___ cadono le foglie.','autunno','Fall.','estate','primavera'],
+   ['Dopo giugno viene ___.','luglio','Summer month.','maggio','agosto'],
+   ['Dicembre è il mese prima di ___.','gennaio','January.','febbraio','novembre']]),
+  C('Giorni e date',[
+   ['Che cosa significa «domani»?','tomorrow','Not today.','yesterday','today'],
+   ['Che cosa significa «il compleanno»?','the birthday','Cake and candles.','the weather','the holiday'],
+   ['Il giorno prima di domenica è ___.','sabato','Weekend.','venerdì','lunedì'],
+   ['Il giorno dopo lunedì è ___.','martedì','Day 2.','mercoledì','domenica'],
+   ['La settimana ha ___ giorni.','sette','Seven.','cinque','dieci']]),
+  C('Verbi in -are',[
+   ['Che cosa significa «parlare»?','to speak','Talk.','to eat','to buy'],
+   ['Io + parlare = ___','parlo','Ends in -o.','parli','parla'],
+   ['Tu ___ la musica. (ascoltare)','ascolti','Ends in -i.','ascolto','ascolta'],
+   ['Noi ___ il pane. (comprare)','compriamo','Ends in -iamo.','comprate','comprano'],
+   ['Loro ___ l’autobus. (aspettare)','aspettano','Ends in -ano.','aspettate','aspettiamo']]),
+  C('Voglio, devo, posso',[
+   ['Che cosa significa «volere»?','to want','Wish.','to have to','to be able'],
+   ['Che cosa significa «Devo studiare»?','I have to study','Must.','I want to study','I can study'],
+   ['Io ___ nuotare. (volere)','voglio','I want.','vuoi','vuole'],
+   ['Tu ___ studiare. (dovere)','devi','You have to.','devo','deve'],
+   ['Lei ___ cantare. (potere)','può','She can.','posso','puoi']]),
+  C('Mi piace',[
+   ['Come si dice «I like»?','mi piace','Mi…','ti piace','vorrei'],
+   ['Come si dice «Do you like…?»','Ti piace…?','Question to a friend.','Mi piace','Non mi piace'],
+   ['___ ballare. (I like to dance.)','Mi piace','I like.','Ti piace','Non mi piace'],
+   ['Mi piace giocare a ___.','calcio','Soccer.','cantare','nuotare'],
+   ['Ti piace ascoltare la ___?','musica','You hear it.','pizza','scuola']])
+ ],final:{cat:'Mi piace',q:'Come si dice «I like to swim»?',a:'Mi piace nuotare'}}
+]};
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function $(s){return document.querySelector(s);}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function validBoard(b){
+ if(!b||typeof b.name!=='string'||!Array.isArray(b.cats)||b.cats.length!==6||!b.final)return false;
+ for(var i=0;i<6;i++){var c=b.cats[i];if(!c||typeof c.name!=='string'||!Array.isArray(c.clues)||c.clues.length!==5)return false;
+  for(var j=0;j<5;j++){var k=c.clues[j];if(!k||typeof k.q!=='string'||typeof k.a!=='string'||typeof k.h!=='string'||!Array.isArray(k.w))return false;}}
+ return typeof b.final.cat==='string'&&typeof b.final.q==='string'&&typeof b.final.a==='string';
+}
+function validData(d){return d&&Array.isArray(d.boards)&&d.boards.length>=1&&d.boards.every(validBoard);}
+
+var data=lsGet('igt_data1');if(!validData(data))data=clone(DEFAULT);
+function validState(x){return x&&Array.isArray(x.teams)&&x.teams.length&&typeof x.used==='object'&&typeof x.board==='number'&&data.boards[x.board];}
+var classSaved=lsGet('igt_state1');if(!validState(classSaved)||classSaved.mode==='student')classSaved=null;
+var stuSaved=lsGet('igt_stu1');if(!validState(stuSaved)||stuSaved.mode!=='student'||!Array.isArray(stuSaved.players)||!stuSaved.players.length)stuSaved=null;
+var state=null;
+var cur=null,fin=null,editReturn='setup',editBoard=0,soundOn=true,actx=null;
+function B(){return data.boards[state.board];}
+
+function show(id){var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.remove('on');$('#'+id).classList.add('on');window.scrollTo(0,0);}
+function persist(){if(!state)return;if(state.mode==='student'){stuSaved=state;lsSet('igt_stu1',state);}else{classSaved=state;lsSet('igt_state1',state);}}
+function ask(msg,onYes,okLabel){
+ var d=$('#dlg');$('#dlgMsg').textContent=msg;$('#dlgYes').textContent=okLabel||'OK';d.style.display='flex';
+ function close(){d.style.display='none';$('#dlgYes').onclick=null;$('#dlgNo').onclick=null;}
+ $('#dlgYes').onclick=function(){close();onYes();};$('#dlgNo').onclick=close;$('#dlgYes').focus();
+}
+function tone(f,d,type,when){
+ if(!soundOn)return;
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+(when||0);
+  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05);}catch(e){}
+}
+function sndOk(){tone(660,.14,'triangle');tone(880,.2,'triangle',.12);tone(1175,.3,'triangle',.26);}
+function sndNo(){tone(220,.25,'sawtooth');tone(165,.35,'sawtooth',.2);}
+function sndOpen(){tone(520,.08,'square');}
+
+function Timer(bar,num,btn,onEnd){
+ var id=null,left=0,total=30;
+ function draw(){num.textContent=Math.ceil(left);bar.style.width=(total?left/total*100:0)+'%';bar.classList.toggle('low',left<=5);}
+ function stop(){clearInterval(id);id=null;btn.textContent=left>0&&left<total?'Resume':'Start';}
+ function start(){if(left<=0||id)return;var last=Date.now();id=setInterval(function(){var n=Date.now();left-=(n-last)/1000;last=n;if(left<=0){left=0;clearInterval(id);id=null;btn.textContent='Start';draw();if(onEnd)onEnd();return;}draw();},100);btn.textContent='Pause';}
+ return{set:function(t){clearInterval(id);id=null;total=t;left=t;draw();start();},start:start,stop:stop,
+  toggle:function(){if(id)stop();else start();},reset:function(){clearInterval(id);id=null;left=total;draw();btn.textContent='Start';},clear:function(){clearInterval(id);id=null;}};
+}
+var ct=Timer($('#cBar'),$('#cNum'),$('#cTog'),function(){if(cur&&!cur.resolved)stuDone(false,true);});
+var ft=Timer($('#fBar'),$('#fNum'),$('#fTog'));
+
+/* setup */
+function buildBoardSelect(){
+ var s=$('#boardSel'),keep=s.value;s.innerHTML='';
+ data.boards.forEach(function(b,i){var o=el('option',null,b.name);o.value=i;s.appendChild(o);});
+ if(keep&&data.boards[+keep])s.value=keep;
+ fillStuBoards();
+}
+function buildTeamInputs(){
+ var n=+$('#nTeams').value,box=$('#teamsIn'),old=[].map.call(box.querySelectorAll('input'),function(i){return i.value;});
+ box.innerHTML='';
+ for(var i=0;i<n;i++){var inp=el('input');inp.maxLength=22;inp.value=old[i]||('Team '+(i+1));inp.setAttribute('aria-label','Team '+(i+1)+' name');inp.style.borderLeft='8px solid '+TEAMCOLORS[i];box.appendChild(inp);}
+}
+$('#nTeams').addEventListener('change',buildTeamInputs);
+$('#startBtn').addEventListener('click',function(){
+ var ins=$('#teamsIn').querySelectorAll('input'),names=[],seen={};
+ for(var i=0;i<ins.length;i++){var v=ins[i].value.trim()||('Team '+(i+1));if(seen[v.toLowerCase()]){$('#setupErr').textContent='Each team needs a different name.';return;}seen[v.toLowerCase()]=1;names.push(v);}
+ var pinv=$('#pin').value.trim();
+ if(!/^[0-9]{4,8}$/.test(pinv)){$('#setupErr').textContent='Choose a Teacher PIN with 4 to 8 digits.';return;}
+ $('#setupErr').textContent='';
+ state={mode:'class',board:+$('#boardSel').value,teams:names.map(function(n){return{name:n,score:0};}),used:{},turn:0,secs:+$('#secs').value,penalty:$('#penalty').checked,level:$('#level').value,pin:pinv,steal:$('#steal').checked,stealPct:$('#stealPct').value,log:[]};
+ persist();renderBoard();show('boardscr');
+});
+$('#resumeBtn').addEventListener('click',function(){if(classSaved){state=classSaved;renderBoard();show('boardscr');}});
+$('#setupEdit').addEventListener('click',function(){openEditor('setup',+$('#boardSel').value||0);});
+function refreshSetup(){$('#resumeBtn').style.display=classSaved?'inline-block':'none';$('#sResume').style.display=stuSaved?'inline-block':'none';}
+
+/* board */
+function allUsed(){return state&&Object.keys(state.used).length>=30;}
+function renderBoard(){
+ var b=$('#board');b.innerHTML='';$('#boardName').textContent=B().name+' \u00b7 '+({easy:'Easy to win',standard:'Standard',hard:'Difficult'}[state.level||'easy']);
+ B().cats.forEach(function(c,i){var d=el('div','cat',c.name);d.style.setProperty('--catc',CATCOLORS[i%6]);b.appendChild(d);});
+ for(var r=0;r<5;r++){for(var c=0;c<6;c++){(function(c,r){
+  var key=c+'-'+r,used=!!state.used[key];
+  var t=el('button','tile'+(used?' used':'')+(r===4?' hardt':''),used?'':String(VALUES[r]));
+  if(!used&&(r===0||r===4)){t.appendChild(el('span','badge',r===0?'EASY WIN':'DIFFICULT'));}
+  t.disabled=used;t.setAttribute('aria-label',B().cats[c].name+' '+VALUES[r]+(used?' (used)':''));
+  t.addEventListener('click',function(){openClue(c,r);});b.appendChild(t);})(c,r);}}
+ var stuM=state.mode==='student';
+ $('#finalBtn').textContent=stuM?'Finish and get my code':'Finish game';
+ $('#editBtn').style.display=stuM?'none':'';
+ $('#finalBtn').classList.toggle('pulse',allUsed());
+ renderScore();
+}
+function renderScore(){
+ var s=$('#score');s.innerHTML='';
+ var stu=state.mode==='student';
+ state.teams.forEach(function(t,i){
+  var stl=cur&&cur.stealing&&cur.stealIdx===i,d=el('div','team'+((stu||(!stl&&!(cur&&cur.stealing)&&state.turn===i)||stl)?' turn':''));d.style.setProperty('--tc',TEAMCOLORS[i%6]);
+  if(stu)d.appendChild(el('div','go','NEXT: '+state.players[state.pturn]));
+  else if(stl)d.appendChild(el('div','go','STEAL'));
+  else if(state.turn===i&&!(cur&&cur.stealing))d.appendChild(el('div','go','UP NOW'));
+  var nm=el('button','nm',t.name);
+  if(stu){nm.style.cursor='default';}
+  else{nm.style.cursor='default';}
+  var p=el('div','pts'+(t.score<0?' neg':''),String(t.score));
+  d.appendChild(nm);d.appendChild(p);
+  if(false){
+   var adj=el('div','adj');
+   [[-100,'\u2212100'],[100,'+100']].forEach(function(x){var bt=el('button',null,x[1]);bt.setAttribute('aria-label',t.name+' '+x[1]);
+    bt.addEventListener('click',function(){t.score+=x[0];persist();renderScore();});adj.appendChild(bt);});
+   d.appendChild(adj);
+  }
+  s.appendChild(d);
+ });
+}
+$('#editBtn').addEventListener('click',function(){openEditor('boardscr',state.board);});
+$('#newBtn').addEventListener('click',function(){
+ var stu=state.mode==='student';
+ ask('Start a new game? The current scores will be cleared.',function(){
+  try{localStorage.removeItem(stu?'igt_stu1':'igt_state1');}catch(e){}
+  if(stu)stuSaved=null;else classSaved=null;
+  state=null;refreshSetup();show(stu?'stuSetup':'setup');
+ },'Start new game');
+});
+$('#finalBtn').addEventListener('click',function(){if(state.mode==='student'){finishStudent();return;}var left=30-Object.keys(state.used).length;ask(left>0?'There are '+left+' tiles left. Finish the game now?':'Finish the game and see the winner?',function(){showWinner();},'Finish game');});
+$('#soundBtn').addEventListener('click',function(){soundOn=!soundOn;$('#soundBtn').textContent='Sound: '+(soundOn?'on':'off');});
+
+/* clue */
+function freeRow(){var l=(state&&state.level)||'easy';return l==='easy'?1:(l==='standard'?0:-1);}
+function pts(){
+ if(!cur)return 0;
+ var base=VALUES[cur.r],pen=cur.r<=freeRow()?0:(cur.pen||0);
+ return Math.max(25,Math.round(base*(1-pen)/5)*5);
+}
+function updateButtons(){
+ var cl=cur.cl,cost=cur.r>freeRow();
+ if(!cur.stu)$('#okBtn').textContent='Correct +'+(cur.stealing?stealPts():pts());
+ if(cur.stealing){$('#hintBtn').style.display='none';$('#bankBtn').style.display='none';
+  $('#worth').textContent='Steal: '+stealPts()+' points \u00b7 '+(cur.stu?'tap the answer':'students call out the answer');return;}
+ var hb=$('#hintBtn');hb.style.display=(cl.h&&!cur.hintOn)?'inline-block':'none';
+ hb.textContent='Show hint'+(cost?' (\u221225%)':' (free)');
+ var bb=$('#bankBtn');bb.style.display=(cl.w.length&&!cur.bankOn&&cur.typed)?'inline-block':'none';
+ bb.textContent='Show word bank'+(cost?' (\u221215%)':' (free)');
+ $('#worth').textContent='Worth '+pts()+' points'+(cur.stu?(cur.typed&&state.mode==='student'?' \u00b7 type your answer':' \u00b7 tap your answer'):' \u00b7 students call out the answer');
+}
+function showHint(){cur.hintOn=true;var b=$('#hintBox');b.textContent=cur.cl.h;b.style.display='block';}
+function showBank(){
+ cur.bankOn=true;var bk=$('#bank');bk.innerHTML='';
+ cur.bankOrder.forEach(function(w){var c=el('div','chip',w);c.dataset.w=w;
+  if(cur.stu){c.classList.add('tap');c.setAttribute('role','button');c.tabIndex=0;
+   c.addEventListener('click',function(){chipPick(w);});
+   c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();chipPick(w);}});}
+  bk.appendChild(c);});
+ bk.style.display='flex';
+}
+function openClue(c,r){
+ var stu=true,cl=B().cats[c].clues[r];
+ var who=state.mode==='student'?state.players[state.pturn]:state.teams[state.turn].name;
+ cur={c:c,r:r,cl:cl,stu:stu,awards:[],stealQueue:[],stealing:false,helps:0,hintOn:false,bankOn:false,resolved:false,retried:false,fill:/___/.test(cl.q),bankOrder:shuffle([cl.a].concat(cl.w))};
+ cur.typed=cl.w.length===0||(((state.level||'easy')==='hard')?r>=2:(cur.fill&&r>=2));
+ cur.stu=(state.mode==='student')||!cur.typed;
+ $('#clueTag').textContent=B().cats[c].name+' \u00b7 '+VALUES[r];
+ $('#clueWho').textContent=who+' is answering';
+ $('#clueText').textContent=cl.q;
+ $('#clueAns').textContent=cl.a;$('#clueAns').classList.add('hid');$('#clueRes').textContent='';$('#clueRes').className='result';
+ $('#hintBox').style.display='none';$('#bank').style.display='none';
+ $('#typeBox').style.display='none';$('#typeIn').value='';
+ $('#judge').style.display=cur.stu?'none':'flex';$('#okBtn').disabled=false;$('#noBtn').disabled=false;$('#revealBtn').disabled=false;
+ $('#doneClue').style.display='none';$('#cancelClue').style.display='none';
+ if(!cur.typed&&cl.w.length)showBank();
+ if(cur.typed&&state.mode==='student')$('#typeBox').style.display='flex';
+ updateButtons();
+ $('#cTimer').style.display=(state.secs>0)?'flex':'none';
+ if(state.secs>0)ct.set(state.secs);
+ $('#clue').classList.add('on');sndOpen();
+ if(cur.typed&&state.mode==='student')$('#typeIn').focus();
+}
+function revealClue(){
+ if(!cur)return;$('#clueAns').classList.remove('hid');$('#revealBtn').disabled=true;ct.stop();
+ [].forEach.call($('#bank').querySelectorAll('.chip'),function(c){if(c.dataset.w===cur.cl.a)c.classList.add('right');});
+}
+function resolve(correct){
+ if(!cur||cur.resolved)return;cur.resolved=true;
+ var team=state.teams[state.turn],res=$('#clueRes');
+ revealClue();ct.stop();
+ if(correct){var p=pts();team.score+=p;res.textContent=team.name+' +'+p;res.className='result ok';sndOk();}
+ else{if(state.penalty){team.score-=VALUES[cur.r];res.textContent=team.name+' \u2212'+VALUES[cur.r];}else res.textContent='Not this time. Next team is up.';res.className='result no';sndNo();}
+ $('#judge').style.display='none';$('#hintBtn').style.display='none';$('#bankBtn').style.display='none';
+ $('#cancelClue').style.display='none';$('#doneClue').style.display='inline-block';$('#doneClue').focus();
+ persist();renderScore();
+}
+function norm(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2019'`\u00ab\u00bb"\u201c\u201d.,!?;:]/g,'').replace(/\s+/g,' ').trim();}
+function award(ti,d){state.teams[ti].score+=d;if(cur)cur.awards.push({t:ti,d:d});}
+function finishClue(msg,cls){
+ cur.resolved=true;cur.stealing=false;
+ revealClue();ct.stop();$('#judge').style.display='none';
+ var res=$('#clueRes');res.textContent=msg;res.className='result '+cls;
+ $('#hintBtn').style.display='none';$('#bankBtn').style.display='none';$('#typeBox').style.display='none';
+ $('#cancelClue').style.display='none';$('#doneClue').style.display='inline-block';$('#doneClue').focus();
+ persist();renderScore();
+}
+function stealOpen(){if(cur.typed)return true;var left=[].filter.call($('#bank').querySelectorAll('.chip'),function(c){return !c.classList.contains('wrong');}).length;return left>=2;}
+function stealPts(){var p=pts();return state.stealPct==='full'?p:Math.max(25,Math.round(p*0.5/5)*5);}
+function teamName(i){return state.teams[i].name;}
+function nextStealer(msg){
+ cur.stealIdx=cur.stealQueue.shift();
+ $('#clueWho').textContent=teamName(cur.stealIdx)+' can steal for '+stealPts()+' points';
+ var res=$('#clueRes');res.textContent=msg;res.className='result no';
+ $('#typeIn').value='';
+ if(cur.typed&&state.mode==='student'){$('#typeBox').style.display='flex';$('#typeIn').focus();}
+ $('#hintBtn').style.display='none';$('#bankBtn').style.display='none';
+ $('#worth').textContent='Steal: '+stealPts()+' points · '+(cur.stu?'tap your answer':'students call out the answer');
+ if(state.secs>0)ct.set(Math.min(state.secs,20));
+ updateButtons();
+}
+function startSteal(timeout){
+ var n=state.teams.length,q=[];
+ for(var k=1;k<n;k++)q.push((state.turn+k)%n);
+ cur.stealQueue=q;cur.stealing=true;cur.retried=true;
+ sndNo();nextStealer((timeout?'Time is up. ':'Not this time. ')+'Steal!');
+}
+function stuDone(correct,timeout){
+ if(!cur||cur.resolved)return;
+ var cls=state.mode!=='student';
+ if(cls&&cur.stealing){
+  if(correct){var sp=stealPts();award(cur.stealIdx,sp);sndOk();finishClue(teamName(cur.stealIdx)+' steals it! +'+sp,'ok');return;}
+  if(cur.stealQueue.length&&stealOpen()){sndNo();nextStealer((timeout?'Time is up. ':'Not this time. ')+'Next team can steal.');return;}
+  sndNo();finishClue('Nobody got it. The answer is above.','no');return;
+ }
+ var ti=cls?state.turn:0,t=state.teams[ti],p;
+ if(correct){p=pts();if(cur.retried)p=Math.max(25,Math.round(p*0.5/5)*5);award(ti,p);sndOk();
+  finishClue((cls?t.name+' +':'Correct! +')+p,'ok');return;}
+ if(cls&&state.penalty){var pen=VALUES[cur.r];award(ti,-pen);}
+ if(cls&&state.steal&&state.teams.length>1&&stealOpen()){startSteal(timeout);renderScore();return;}
+ sndNo();
+ finishClue((timeout?'Time is up. ':'Not this time. ')+(cls&&state.penalty?t.name+' −'+VALUES[cur.r]+'. ':'')+'The answer is above.','no');
+}
+function chipPick(w){
+ if(!cur||cur.resolved)return;
+ var chips=[].slice.call($('#bank').querySelectorAll('.chip'));
+ var me=chips.filter(function(c){return c.dataset.w===w;})[0];
+ if(me&&me.classList.contains('wrong'))return;
+ if(w!==cur.cl.a){if(me)me.classList.add('wrong');stuDone(false);}
+ else stuDone(true);
+}
+function typedCheck(){
+ if(!cur||cur.resolved)return;var v=$('#typeIn').value;
+ if(!v.trim()){$('#clueRes').textContent='Type an answer first.';$('#clueRes').className='result no';return;}
+ if(norm(v)===norm(cur.cl.a)){stuDone(true);return;}
+ if(!cur.retried&&!cur.stealing){cur.retried=true;$('#clueRes').textContent='Not quite. Try once more for half points.';$('#clueRes').className='result no';$('#typeIn').select();return;}
+ stuDone(false);
+}
+function closeClue(markUsed){
+ ct.clear();$('#clue').classList.remove('on');
+ if(cur&&markUsed){var key=cur.c+'-'+cur.r;state.used[key]=true;
+  if(state.mode==='student')state.pturn=(state.pturn+1)%state.players.length;
+  else{state.log=state.log||[];state.log.push({key:key,awards:cur.awards||[],prevTurn:state.turn});state.turn=(state.turn+1)%state.teams.length;}
+  persist();}
+ cur=null;renderBoard();
+}
+$('#revealBtn').addEventListener('click',revealClue);
+$('#okBtn').addEventListener('click',function(){if(cur&&!cur.resolved)stuDone(true);});
+$('#noBtn').addEventListener('click',function(){if(cur&&!cur.resolved)stuDone(false);});
+$('#hintBtn').addEventListener('click',function(){if(!cur||cur.hintOn)return;cur.pen=(cur.pen||0)+0.25;showHint();updateButtons();});
+$('#bankBtn').addEventListener('click',function(){if(!cur||cur.bankOn)return;cur.pen=(cur.pen||0)+0.15;
+ if(!cur.stu){cur.stu=true;$('#judge').style.display='none';}
+ showBank();updateButtons();});
+$('#doneClue').addEventListener('click',function(){closeClue(true);});
+$('#cTog').addEventListener('click',function(){ct.toggle();});
+$('#cRst').addEventListener('click',function(){ct.reset();ct.start();});
+document.addEventListener('keydown',function(e){
+ var tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||tag==='button')return;
+ if(e.code==='Space'&&$('#clue').classList.contains('on')){e.preventDefault();}
+ else if(e.code==='Space'&&$('#finalscr').classList.contains('on')&&fin&&fin.stage===2){e.preventDefault();if(!$('#fReveal').disabled)revealFinal();}
+});
+
+/* final */
+function openFinal(){
+ var f=B().final;
+ fin={stage:1,wagers:[],awarded:{}};
+ $('#fCat').textContent=f.cat;
+ $('#fWagerBox').style.display='block';$('#fClueBox').style.display='none';$('#wErr').textContent='';
+ var w=$('#wagers');w.innerHTML='';
+ state.teams.forEach(function(t,i){
+  var box=el('div','aw');box.style.textAlign='left';box.appendChild(el('b',null,t.name+' · '+t.score+' pts'));
+  var lab=el('label',null,'Wager (0 to '+Math.max(0,t.score)+')');lab.setAttribute('for','wg'+i);lab.style.cssText='font-size:13px;color:var(--mute)';
+  var inp=el('input');inp.type='number';inp.min=0;inp.max=Math.max(0,t.score);inp.value=0;inp.id='wg'+i;
+  box.appendChild(lab);box.appendChild(inp);w.appendChild(box);
+ });
+ show('finalscr');
+}
+$('#fBack').addEventListener('click',function(){renderBoard();show('boardscr');});
+$('#fLock').addEventListener('click',function(){
+ var f=B().final,ws=[];
+ for(var i=0;i<state.teams.length;i++){
+  var raw=$('#wg'+i).value.trim(),v=Number(raw),max=Math.max(0,state.teams[i].score);
+  if(raw===''||!isFinite(v)||Math.floor(v)!==v||v<0||v>max){$('#wErr').textContent=state.teams[i].name+': enter a whole number from 0 to '+max+'.';$('#wg'+i).focus();return;}
+  ws.push(v);
+ }
+ $('#wErr').textContent='';fin.wagers=ws;fin.stage=2;
+ $('#fWagerBox').style.display='none';$('#fClueBox').style.display='block';
+ $('#fText').textContent=f.q;$('#fAns').textContent=f.a;$('#fAns').classList.add('hid');$('#fReveal').disabled=false;
+ var aw=$('#fAwards');aw.innerHTML='';
+ state.teams.forEach(function(t,i){
+  var box=el('div','aw');box.appendChild(el('b',null,t.name+' · wager '+ws[i]));
+  var row=el('div','row'),ok=el('button','btn small green','Correct'),no=el('button','btn small redb','Wrong'),res=el('div','res','');
+  function done(sign){if(fin.awarded[i])return;fin.awarded[i]=true;t.score+=sign*ws[i];ok.disabled=no.disabled=true;box.classList.add('done');res.textContent=(sign>0?'+':'−')+ws[i];persist();if(sign>0)sndOk();else sndNo();}
+  ok.addEventListener('click',function(){done(1);});no.addEventListener('click',function(){done(-1);});
+  row.appendChild(ok);row.appendChild(no);box.appendChild(row);box.appendChild(res);aw.appendChild(box);
+ });
+ ft.set(60);$('#fReveal').focus();
+});
+function revealFinal(){$('#fAns').classList.remove('hid');$('#fReveal').disabled=true;ft.stop();}
+$('#fReveal').addEventListener('click',revealFinal);
+$('#fTog').addEventListener('click',function(){ft.toggle();});
+$('#fWin').addEventListener('click',function(){
+ var pending=state.teams.some(function(t,i){return !fin.awarded[i];});
+ if(pending){ask('Some teams have not been marked correct or wrong yet. Show the winner anyway?',function(){ft.clear();showWinner();},'Show winner');return;}
+ ft.clear();showWinner();
+});
+
+/* winner */
+function showWinner(){
+ var sorted=state.teams.slice().sort(function(a,b){return b.score-a.score;});
+ var top=sorted[0].score,winners=sorted.filter(function(t){return t.score===top;});
+ $('#winTitle').textContent=winners.length>1?'Pareggio! A tie!':'Complimenti, '+winners[0].name+'!';
+ var p=$('#podium');p.innerHTML='';
+ sorted.forEach(function(t){var d=el('div','pod'+(t.score===top?' win':''));d.appendChild(el('span',null,t.name));d.appendChild(el('span',null,String(t.score)));p.appendChild(d);});
+ show('winscr');confetti();sndOk();
+}
+function confetti(){
+ var cols=['#009246','#ffffff','#ce2b37','#f6c744'];
+ for(var i=0;i<70;i++){var c=el('div','confetti');c.style.left=Math.random()*100+'vw';c.style.background=cols[i%4];
+  c.style.animationDuration=(2.2+Math.random()*2.4)+'s';c.style.animationDelay=(Math.random()*1.2)+'s';document.body.appendChild(c);
+  (function(n){setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n);},7000);})(c);}
+}
+$('#winBack').addEventListener('click',function(){renderBoard();show('boardscr');});
+$('#winNew').addEventListener('click',function(){state=null;classSaved=null;try{localStorage.removeItem('igt_state1');}catch(e){}refreshSetup();show('setup');});
+
+/* editor */
+function fillEditor(bi){
+ editBoard=bi;var b=data.boards[bi];
+ $('#eErr').textContent='';$('#bkMsg').textContent='';
+ var sel=$('#eBoard');sel.innerHTML='';data.boards.forEach(function(x,i){var o=el('option',null,x.name);o.value=i;sel.appendChild(o);});sel.value=bi;
+ $('#eBoardName').value=b.name;
+ var box=$('#eCats');box.innerHTML='';
+ b.cats.forEach(function(c,ci){
+  var d=el('div','ecat');var l=el('label',null,'Category '+(ci+1));l.style.cssText='font-weight:800;color:var(--gold2)';
+  var nm=el('input');nm.value=c.name;nm.id='ecn'+ci;nm.maxLength=40;l.setAttribute('for',nm.id);d.appendChild(l);d.appendChild(nm);
+  c.clues.forEach(function(cl,ri){
+   var row=el('div','erow');row.appendChild(el('span',null,String(VALUES[ri])));
+   var q=el('textarea');q.id='eq'+ci+'_'+ri;q.value=cl.q;q.setAttribute('aria-label',c.name+' '+VALUES[ri]+' clue');
+   var a=el('textarea');a.id='ea'+ci+'_'+ri;a.value=cl.a;a.placeholder='Answer';a.setAttribute('aria-label',c.name+' '+VALUES[ri]+' answer');
+   row.appendChild(q);row.appendChild(a);d.appendChild(row);
+   var r2=el('div','erow sub');r2.appendChild(el('span',null,''));
+   var h=el('input');h.id='eh'+ci+'_'+ri;h.value=cl.h;h.placeholder='English hint (optional)';h.setAttribute('aria-label',c.name+' '+VALUES[ri]+' hint');
+   var w=el('input');w.id='ew'+ci+'_'+ri;w.value=cl.w.join(', ');w.placeholder='Wrong options: x, y';w.setAttribute('aria-label',c.name+' '+VALUES[ri]+' wrong options');
+   r2.appendChild(h);r2.appendChild(w);d.appendChild(r2);
+  });
+  box.appendChild(d);
+ });
+ $('#efCat').value=b.final.cat;$('#efQ').value=b.final.q;$('#efA').value=b.final.a;
+}
+function openEditor(back,bi){editReturn=back;fillEditor(bi||0);$('#backup').value='';show('editor');}
+function readEditor(){
+ var out={name:$('#eBoardName').value.trim(),cats:[],final:{}},bad=null;
+ if(!out.name)bad='The board needs a name.';
+ for(var ci=0;ci<6;ci++){
+  var name=$('#ecn'+ci).value.trim();if(!name&&!bad)bad='Category '+(ci+1)+' needs a name.';
+  var clues=[];for(var ri=0;ri<5;ri++){
+   var q=$('#eq'+ci+'_'+ri).value.trim(),a=$('#ea'+ci+'_'+ri).value.trim();
+   if((!q||!a)&&!bad)bad=(name||'Category '+(ci+1))+' '+VALUES[ri]+': the clue and the answer can’t be empty.';
+   var w=$('#ew'+ci+'_'+ri).value.split(',').map(function(x){return x.trim();}).filter(function(x){return x&&x.toLowerCase()!==a.toLowerCase();});
+   clues.push({q:q,a:a,h:$('#eh'+ci+'_'+ri).value.trim(),w:w});}
+  out.cats.push({name:name,clues:clues});
+ }
+ out.final={cat:$('#efCat').value.trim(),q:$('#efQ').value.trim(),a:$('#efA').value.trim()};
+ if(!bad&&(!out.final.cat||!out.final.q||!out.final.a))bad='The final round needs a category, a clue and an answer.';
+ return{board:out,error:bad};
+}
+$('#eBoard').addEventListener('change',function(){
+ var next=+$('#eBoard').value,r=readEditor();
+ if(r.error){$('#eErr').textContent=r.error+' Fix it before switching boards.';$('#eBoard').value=editBoard;return;}
+ data.boards[editBoard]=r.board;fillEditor(next);
+});
+$('#eSave').addEventListener('click',function(){
+ var r=readEditor();if(r.error){$('#eErr').textContent=r.error;return;}
+ data.boards[editBoard]=r.board;lsSet('igt_data1',data);
+ buildBoardSelect();
+ if(editReturn==='boardscr'&&state&&data.boards[state.board]){renderBoard();show('boardscr');}else{refreshSetup();show('setup');}
+});
+$('#eCancel').addEventListener('click',function(){
+ data=lsGet('igt_data1');if(!validData(data))data=clone(DEFAULT);
+ if(editReturn==='boardscr'&&state){renderBoard();show('boardscr');}else show('setup');
+});
+$('#eReset').addEventListener('click',function(){
+ ask('Replace all boards with the original clues? Your edits will be lost.',function(){
+  data=clone(DEFAULT);lsSet('igt_data1',data);buildBoardSelect();fillEditor(Math.min(editBoard,data.boards.length-1));
+ },'Restore');
+});
+$('#bkMake').addEventListener('click',function(){var r=readEditor();if(!r.error)data.boards[editBoard]=r.board;$('#backup').value=JSON.stringify(data);$('#bkMsg').textContent=r.error?'Backup made from the last saved clues. '+r.error:'';});
+$('#bkCopy').addEventListener('click',function(){
+ var t=$('#backup');if(!t.value){$('#bkMsg').textContent='Press Show backup first.';return;}
+ t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+ if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){$('#bkMsg').textContent='Copied.';},function(){$('#bkMsg').textContent='Select the text and copy it by hand.';});return;}
+ $('#bkMsg').textContent=ok?'Copied.':'Select the text and copy it by hand.';
+});
+$('#bkLoad').addEventListener('click',function(){
+ var v=null;try{v=JSON.parse($('#backup').value);}catch(e){}
+ if(!validData(v)){$('#bkMsg').textContent='That doesn’t look like a backup from this game.';return;}
+ data=v;lsSet('igt_data1',data);buildBoardSelect();fillEditor(0);$('#bkMsg').textContent='Backup loaded and saved.';
+});
+
+/* teacher panel */
+var tUnlocked=false;
+function tRender(){
+ var box=$('#tTeams');box.innerHTML='';
+ state.teams.forEach(function(t,i){
+  var row=el('div','trow');
+  var left=el('div','tn',t.name+': '+t.score+(state.turn===i?'  (up next)':''));
+  var tb=el('div','tb');
+  [[-100,'−100'],[-50,'−50'],[50,'+50'],[100,'+100']].forEach(function(x){
+   var b=el('button','btn small ghost',x[1]);b.addEventListener('click',function(){t.score+=x[0];persist();renderScore();tRender();$('#tMsg').textContent=t.name+' '+(x[0]>0?'+':'')+x[0];});tb.appendChild(b);});
+  var inp=el('input');inp.type='number';inp.placeholder='± points';inp.setAttribute('aria-label','Custom points for '+t.name);
+  var add=el('button','btn small ghost','Add');add.addEventListener('click',function(){var v=parseInt(inp.value,10);if(isNaN(v))return;t.score+=v;persist();renderScore();tRender();$('#tMsg').textContent=t.name+' '+(v>0?'+':'')+v;});
+  var set=el('button','btn small ghost','Set to');set.addEventListener('click',function(){var v=parseInt(inp.value,10);if(isNaN(v))return;t.score=v;persist();renderScore();tRender();$('#tMsg').textContent=t.name+' set to '+v;});
+  var up=el('button','btn small ghost','Up next');up.addEventListener('click',function(){state.turn=i;persist();renderScore();tRender();$('#tMsg').textContent=t.name+' is up next';});
+  tb.appendChild(inp);tb.appendChild(add);tb.appendChild(set);tb.appendChild(up);
+  row.appendChild(left);row.appendChild(tb);box.appendChild(row);
+ });
+ $('#tSkip').style.display=(cur&&!cur.resolved)?'inline-block':'none';
+ $('#tUndo').disabled=!(state.log&&state.log.length)||!!(cur&&!cur.resolved);
+}
+function openTeacher(){
+ if(!state||state.mode==='student')return;
+ $('#tpanel').style.display='flex';$('#tErr').textContent='';$('#tMsg').textContent='';
+ $('#tLock').style.display=tUnlocked?'none':'block';$('#tBody').style.display=tUnlocked?'block':'none';
+ if(tUnlocked)tRender();else{$('#tPin').value='';$('#tPin').focus();}
+}
+function tUnlock(){
+ if($('#tPin').value.trim()===String(state.pin)){tUnlocked=true;$('#tErr').textContent='';$('#tLock').style.display='none';$('#tBody').style.display='block';tRender();}
+ else{$('#tErr').textContent='Wrong PIN.';$('#tPin').value='';}
+}
+$('#tBtn').addEventListener('click',openTeacher);
+$('#tBtn2').addEventListener('click',openTeacher);
+$('#tUnlock').addEventListener('click',tUnlock);
+$('#tPin').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();tUnlock();}});
+$('#tClose').addEventListener('click',function(){$('#tpanel').style.display='none';tUnlocked=false;});
+$('#tUndo').addEventListener('click',function(){
+ if(!state.log||!state.log.length||(cur&&!cur.resolved))return;
+ var e=state.log.pop();
+ e.awards.forEach(function(a){state.teams[a.t].score-=a.d;});
+ delete state.used[e.key];state.turn=e.prevTurn;
+ persist();renderBoard();tRender();$('#tMsg').textContent='Last tile undone. The tile is back on the board.';
+});
+$('#tSkip').addEventListener('click',function(){
+ if(!cur||cur.resolved)return;
+ cur.resolved=true;cur.stealing=false;revealClue();ct.stop();
+ $('#tpanel').style.display='none';tUnlocked=false;closeClue(true);
+});
+/* student mode */
+var SALT='igt-assunta-scotto-2026';
+function hash8(x){var h=0x811c9dc5;for(var i=0;i<x.length;i++){h^=x.charCodeAt(i);h=(h+((h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24)))>>>0;}return('00000000'+h.toString(16)).slice(-8);}
+function cleanTxt(x){return String(x).replace(/[|\r\n\t]/g,'/').replace(/\s+/g,' ').trim().slice(0,40);}
+function ymd(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function makeCode(){
+ var f=['IGT1',cleanTxt(B().name),cleanTxt(state.players.join(' & ')),String(state.teams[0].score),String(Object.keys(state.used).length),ymd()];
+ var body=f.join('|');return body+'|'+hash8(body+SALT);
+}
+function fillStuBoards(){var s=$('#sBoardSel');if(!s)return;var keep=s.value;s.innerHTML='';data.boards.forEach(function(b,i){var o=el('option',null,b.name);o.value=i;s.appendChild(o);});if(keep&&data.boards[+keep])s.value=keep;}
+$('#stuBtn').addEventListener('click',function(){try{location.hash='student';}catch(e){}refreshSetup();show('stuSetup');});
+$('#sBack').addEventListener('click',function(){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}show('setup');});
+$('#sStart').addEventListener('click',function(){
+ var n1=$('#sName1').value.trim(),n2=$('#sName2').value.trim();
+ if(!n1){$('#sErr').textContent='Type your name first.';return;}
+ var pl=[n1];if(n2)pl.push(n2);
+ state={mode:'student',board:+$('#sBoardSel').value,teams:[{name:pl.join(' & '),score:0}],players:pl,pturn:0,used:{},turn:0,secs:+$('#sSecs').value,penalty:false};
+ $('#sErr').textContent='';persist();renderBoard();show('boardscr');
+});
+$('#sResume').addEventListener('click',function(){if(stuSaved){state=stuSaved;renderBoard();show('boardscr');}});
+$('#typeBtn').addEventListener('click',typedCheck);
+$('#typeIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();typedCheck();}});
+function finishStudent(){
+ var left=30-Object.keys(state.used).length;
+ function go(){
+  $('#codeText').value=makeCode();$('#codeMsg').textContent='';
+  $('#codeSum').textContent=state.players.join(' & ')+' \u00b7 '+B().name+' \u00b7 '+state.teams[0].score+' points \u00b7 '+Object.keys(state.used).length+' of 30 tiles';
+  show('codescr');
+ }
+ if(left>0)ask('You still have '+left+' tiles left. Get your code now anyway?',go,'Get my code');else go();
+}
+$('#codeCopy').addEventListener('click',function(){
+ var t=$('#codeText');t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+ if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){$('#codeMsg').textContent='Copied. Paste it into Google Classroom.';},function(){$('#codeMsg').textContent='Select the code and copy it by hand.';});return;}
+ $('#codeMsg').textContent=ok?'Copied. Paste it into Google Classroom.':'Select the code and copy it by hand.';
+});
+$('#codeBack').addEventListener('click',function(){renderBoard();show('boardscr');});
+$('#codeNew').addEventListener('click',function(){
+ ask('Start over? Your score will be cleared. Make sure you copied your code first.',function(){
+  try{localStorage.removeItem('igt_stu1');}catch(e){}stuSaved=null;state=null;refreshSetup();show('stuSetup');
+ },'Start over');
+});
+$('#chkBtn').addEventListener('click',function(){
+ var raw=$('#chkIn').value.trim(),out=$('#chkOut'),p=raw.split('|');
+ if(p.length!==7||p[0]!=='IGT1'){out.textContent='That is not a score code from this game.';out.style.color='#ffb4b9';return;}
+ if(hash8(p.slice(0,6).join('|')+SALT)!==p[6].trim()){out.textContent='Not valid: the code was changed or copied wrong.';out.style.color='#ffb4b9';return;}
+ out.textContent='Valid \u00b7 '+p[2]+' \u00b7 '+p[1]+' \u00b7 '+p[3]+' points \u00b7 '+p[4]+' of 30 tiles \u00b7 '+p[5];out.style.color='#7dffb0';
+});
+
+/* init */
+buildBoardSelect();buildTeamInputs();refreshSetup();
+if(window.IGQ_START==='student'){var sb=$('#sBack');if(sb)sb.style.display='none';show('stuSetup');}
+
+if(window.console&&console.info)console.info('Il Gran Quiz · original work by Assunta Scotto · Dec 1, 2026');
+})();
+</script>
+</body>
+</html>

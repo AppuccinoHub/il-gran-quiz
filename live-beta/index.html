@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<!--
+  IL GRAN QUIZ LIVE — team screen (students)
+  Original work created by Assunta Scotto, December 1, 2026.
+  © 2026 Assunta Scotto. All rights reserved.
+  If you are reading this on a site that is not Assunta Scotto's, it was copied without permission.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Assunta Scotto">
+<meta name="copyright" content="© 2026 Assunta Scotto. Created December 1, 2026.">
+<meta name="robots" content="noindex">
+<title>Il Gran Quiz LIVE — join your team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="teampage">
+<div class="tri"></div>
+
+<section class="screen on" id="join">
+  <div class="center" style="margin-top:6vh">
+    <h1>Il Gran Quiz<br><small style="font-size:.45em">LIVE</small></h1>
+    <p class="sub">Sign your team up</p>
+    <div class="card" style="margin:0 auto">
+      <div class="field"><label for="jCode">Room code (on the teacher's screen)</label>
+        <input id="jCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" style="font-family:'Oswald',sans-serif;font-size:34px;letter-spacing:.3em;text-align:center;text-transform:uppercase"></div>
+      <div class="field"><label for="jName">Your team name (no real names)</label>
+        <input id="jName" maxlength="20" autocomplete="off" placeholder="Team name"></div>
+      <button class="btn big" id="jGo" style="width:100%">Join the game</button>
+      <div class="err" id="jErr"></div>
+      <p class="hint" style="margin-bottom:0">One laptop per team is best. If your laptop drops off, open this page again, use the same code and the same team name, and you are back with your score.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="game">
+  <div class="tbar">
+    <div class="tmy" id="myName"></div>
+    <div class="tright"><span class="roomchip" id="roomChip"></span><span class="conn" id="connChip">connecting…</span><button class="btn small ghost" id="leaveBtn">Leave</button></div>
+  </div>
+
+  <div class="tview" id="vWait">
+    <h2 id="waitTitle">You are in!</h2>
+    <p class="sub" id="waitSub">Waiting for the teacher to start.</p>
+    <div id="waitTeams" class="lteams" style="max-width:520px;margin:0 auto"></div>
+  </div>
+
+  <div class="tview" id="vBoard">
+    <div class="upnow" id="upNow"></div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="tview" id="vClue">
+    <div class="chead">
+      <div><div class="tag" id="clueTag"></div><div class="who" id="clueWho"></div></div>
+      <div class="timer" id="cTimer"><div class="bar"><i id="cBar"></i></div><div class="tnum" id="cNum"></div></div>
+    </div>
+    <div class="ctext" id="clueText"></div>
+    <div class="hintbox" id="hintBox" style="display:none;margin:0 auto 8px"></div>
+    <div class="bank" id="bank" style="display:none"></div>
+    <div class="typebox" id="typeBox" style="display:none"><input id="typeIn" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type your answer"><button class="btn" id="typeBtn">Send</button></div>
+    <div class="helpbtns" style="margin-top:10px">
+      <button class="btn small ghost" id="hintBtn" style="display:none">Show hint</button>
+      <button class="btn small ghost" id="bankBtn" style="display:none">Show word bank</button>
+    </div>
+    <div class="hint" id="worth" style="text-align:center;font-size:17px;margin-top:8px"></div>
+    <div class="cans hid" id="clueAns"></div>
+    <div class="result" id="clueRes"></div>
+  </div>
+
+  <div class="tview" id="vEnd">
+    <h1>Final scores</h1>
+    <div class="fcat" id="winName"></div>
+    <div class="podium" id="podium"></div>
+  </div>
+
+  <div class="tview" id="vInfo"><h2 id="infoTitle"></h2><p class="sub" id="infoSub"></p><div class="cfoot"><button class="btn" id="infoBtn" style="display:none"></button></div></div>
+
+  <div id="score" class="tscore"></div>
+</section>
+
+<div id="dlg" style="display:none;position:fixed;inset:0;background:rgba(3,8,30,.75);z-index:90;align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="text-align:center;background:#0d2260;width:min(520px,100%)">
+    <p id="dlgMsg" style="font-size:18px;margin:0 0 18px"></p>
+    <div class="cfoot" style="margin:0"><button class="btn ghost" id="dlgNo">Cancel</button><button class="btn" id="dlgYes">OK</button></div>
+  </div>
+</div>
+<div class="stamp">Il Gran Quiz LIVE · created by Assunta Scotto · December 1, 2026</div>
+
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+(function(){
+'use strict';
+var $=IGQ.$,el=IGQ.el;
+var KEY='igq_live_team1';
+var T=null,uid=null,room=null,myname='',pub=null,offPub=null,seq=Date.now(),joinedAt=0,busy=false,lastSig='',recv={t:0,left:0},tick=null,nowOnline=false;
+
+/* ---------- join ---------- */
+(function prefill(){
+ var q=''; try{q=new URLSearchParams(location.search).get('room')||'';}catch(e){}
+ var sv=IGQ.lsGet(KEY)||{};
+ $('#jCode').value=IGQ.cleanCode(q||sv.room||'');
+ $('#jName').value=sv.name||'';
+ if(IGQ.cleanCode(q||sv.room||'')&&sv.name&&(!q||IGQ.cleanCode(q)===sv.room))$('#jGo').textContent='Rejoin the game';
+})();
+$('#jCode').addEventListener('input',function(){this.value=IGQ.cleanCode(this.value);});
+$('#jGo').addEventListener('click',doJoin);
+$('#jName').addEventListener('keydown',function(e){if(e.key==='Enter')doJoin();});
+$('#jCode').addEventListener('keydown',function(e){if(e.key==='Enter')$('#jName').focus();});
+function jerr(m){$('#jErr').textContent=m;$('#jGo').disabled=false;}
+function onceVal(path){
+ return new Promise(function(res,rej){
+  var done=false,off=null,to=setTimeout(function(){if(!done){done=true;if(off)off();rej(new Error('The game server did not answer. Check your internet and try again.'));}},12000);
+  off=T.on(path,function(v){if(done)return;done=true;clearTimeout(to);setTimeout(function(){if(off)off();},0);res(v);});
+ });
+}
+function doJoin(){
+ var code=IGQ.cleanCode($('#jCode').value),name=IGQ.cleanName($('#jName').value);
+ if(code.length!==4){jerr('Type the 4-letter room code.');return;}
+ if(!name){jerr('Type a team name.');return;}
+ $('#jErr').textContent='';$('#jGo').disabled=true;$('#jGo').textContent='Connecting…';
+ T=IGQ.getTransport();
+ T.init().then(function(u){
+  uid=u;return onceVal(IGQ.roomPath(code,'hostUid'));
+ }).then(function(h){
+  if(!h){jerr('There is no game with the code '+code+'. Check the code on the teacher screen.');$('#jGo').textContent='Join the game';return Promise.reject(null);}
+  room=code;myname=name;
+  IGQ.lsSet(KEY,{room:room,name:myname});
+  return T.set(IGQ.roomPath(room,'join/'+uid),{name:myname,t:Date.now()});
+ }).then(function(){
+  joinedAt=Date.now();
+  $('#roomChip').textContent='Room '+room;$('#myName').textContent=myname;
+  T.onStatus(function(ok){nowOnline=ok;var c=$('#connChip');c.textContent=ok?'connected':'reconnecting…';c.className='conn'+(ok?'':' bad');});
+  if(offPub)offPub();
+  offPub=T.on(IGQ.roomPath(room,'pub'),onPub);
+  IGQ.show('game');render();
+  setTimeout(render,5000);
+ }).catch(function(e){if(e){jerr((e&&e.message)||'Could not connect.');$('#jGo').textContent='Join the game';}});
+}
+$('#leaveBtn').addEventListener('click',function(){
+ IGQ.ask('Leave this game? You can come back with the same code and team name.',function(){try{localStorage.removeItem(KEY);}catch(e){}location.href=location.pathname;},'Leave');
+});
+
+/* ---------- state from the teacher ---------- */
+function onPub(v){
+ if(typeof v==='string'){try{pub=JSON.parse(v);}catch(e){pub=null;}}else pub=null;
+ busy=false;recv.t=Date.now();recv.left=(pub&&pub.clue)?pub.clue.left:0;
+ render();
+}
+function myTeam(){if(!pub||!pub.teams)return null;for(var i=0;i<pub.teams.length;i++){if(pub.teams[i].uids&&pub.teams[i].uids.indexOf(uid)>=0)return pub.teams[i];}return null;}
+function views(id){['vWait','vBoard','vClue','vEnd','vInfo'].forEach(function(v){$('#'+v).style.display=(v===id)?'block':'none';});}
+function info(title,sub,btn,fn){views('vInfo');$('#infoTitle').textContent=title;$('#infoSub').textContent=sub;var b=$('#infoBtn');if(btn){b.style.display='inline-block';b.textContent=btn;b.onclick=fn;}else b.style.display='none';$('#score').innerHTML='';}
+function renderScore(){
+ var s=$('#score');s.innerHTML='';if(!pub||!pub.teams)return;var me=myTeam();
+ var c=pub.clue,stealId=(c&&!c.done&&c.stage==='steal')?c.actor:null;
+ pub.teams.forEach(function(t,i){
+  var up=!c&&pub.turn===i,act=c&&!c.done&&c.actor===t.id;
+  var d=el('div','team'+((up||act)?' turn':'')+((me&&me.id===t.id)?' mine':''));d.style.setProperty('--tc',t.color);
+  if(act)d.appendChild(el('div','go',stealId===t.id?'STEAL':'ANSWERING'));else if(up)d.appendChild(el('div','go','UP NOW'));
+  d.appendChild(el('div','nm',t.name+((me&&me.id===t.id)?' (you)':'')));
+  d.appendChild(el('div','pts'+(t.score<0?' neg':''),String(t.score)));
+  s.appendChild(d);
+ });
+}
+function render(){
+ if(!room)return;
+ if(!pub){info('Connected','Waiting for the teacher’s screen…');return;}
+ var me=myTeam();
+ if(!me){
+  if(pub.full&&Date.now()-joinedAt>2500){info('This game is full','The most teams allowed is '+pub.max+'. Ask your teacher.');return;}
+  if(Date.now()-joinedAt>6000){info('Your team was not added','The teacher may have removed this team name. Pick a different team name.','Choose another name',function(){try{localStorage.removeItem(KEY);}catch(e){}location.href=location.pathname+'?room='+room;});return;}
+  info('Joining…','One moment.');return;
+ }
+ $('#myName').textContent=me.name;
+ if(pub.phase==='lobby'){
+  views('vWait');$('#waitTitle').textContent='You are in, '+me.name+'!';$('#waitSub').textContent='Waiting for the teacher to start. Teams so far:';
+  var w=$('#waitTeams');w.innerHTML='';pub.teams.forEach(function(t){var d=el('div','lteam');d.style.borderLeftColor=t.color;d.appendChild(el('span','ln',t.name));w.appendChild(d);});
+  $('#score').innerHTML='';return;
+ }
+ if(pub.phase==='end'){
+  views('vEnd');var ts=pub.teams.slice().sort(function(a,b){return b.score-a.score;}),top=ts[0].score,win=ts.filter(function(t){return t.score===top;});
+  $('#winName').textContent=win.length>1?'It is a tie: '+win.map(function(t){return t.name;}).join(' and ')+'!':ts[0].name+' wins!';
+  var pd=$('#podium');pd.innerHTML='';ts.forEach(function(t){var d=el('div','pod'+(t.score===top?' win':''));d.appendChild(el('span',null,t.name));d.appendChild(el('span',null,String(t.score)));pd.appendChild(d);});
+  $('#score').innerHTML='';return;
+ }
+ renderScore();
+ if(!pub.clue){
+  views('vBoard');var up=pub.teams[pub.turn];
+  $('#upNow').textContent=up?(up.id===me.id?'Your team is up! Tell the teacher which tile to open.':up.name+' is picking the next tile.'):'';
+  $('#progress').textContent='Tiles played: '+pub.used+' of '+pub.total+' · '+pub.board;
+  return;
+ }
+ renderClue(me);
+}
+function renderClue(me){
+ var c=pub.clue,mine=c.actor===me.id&&!c.done;
+ views('vClue');
+ var sig=[c.n,c.stage,c.actor,c.retry,c.done].join('|');
+ if(sig!==lastSig){lastSig=sig;$('#typeIn').value='';}
+ $('#clueTag').textContent=c.cat+' · '+(c.r>=0?IGQ.VALUES[c.r]:'');
+ $('#clueWho').textContent=c.done?'':(c.stage==='steal'?(mine?'Your team can steal for '+c.val+' points':c.actorName+' can steal for '+c.val+' points'):(mine?'Your team is answering':c.actorName+' is answering'));
+ $('#clueText').textContent=c.q;
+ var hb=$('#hintBox');hb.style.display=c.hint?'block':'none';hb.textContent=c.hint||'';
+ var bk=$('#bank');bk.innerHTML='';
+ if(c.chips){
+  c.chips.forEach(function(w){
+   var chip=el('div','chip',w);var isW=(c.wrong||[]).indexOf(w)>=0;
+   if(isW)chip.classList.add('wrong');
+   if(c.done&&c.ans===w)chip.classList.add('right');
+   if(mine&&!isW&&!busy){chip.classList.add('tap');chip.setAttribute('role','button');chip.tabIndex=0;
+    chip.addEventListener('click',function(){send('tap',w);});
+    chip.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();send('tap',w);}});}
+   bk.appendChild(chip);});
+  bk.style.display='flex';}else bk.style.display='none';
+ var showType=mine&&c.typed;
+ $('#typeBox').style.display=showType?'flex':'none';
+ $('#typeBtn').disabled=busy;
+ var hb2=$('#hintBtn'),bb=$('#bankBtn'),canH=mine&&c.stage==='main'&&c.canHint,canB=mine&&c.stage==='main'&&c.canBank;
+ hb2.style.display=canH?'inline-block':'none';hb2.textContent='Show hint'+(c.hintCost?' (−25%)':' (free)');hb2.disabled=busy;
+ bb.style.display=canB?'inline-block':'none';bb.textContent='Show word bank'+(c.bankCost?' (−15%)':' (free)');bb.disabled=busy;
+ $('#worth').textContent=c.done?'':(mine?('Worth '+c.val+' points · '+(c.typed?'type your answer':'tap your answer')+(c.retry?' · half points on this try':'')):'Watch the teacher’s screen.');
+ var an=$('#clueAns');an.textContent=c.ans||'';an.classList.toggle('hid',!c.done);
+ var res=$('#clueRes');res.textContent=c.msg||'';res.className='result'+(c.done?(c.ok?' ok':' no'):(c.msg?' no':''));
+ drawTimer();
+ if(showType&&!busy&&document.activeElement!==$('#typeIn')&&sig!==renderClue._focused){renderClue._focused=sig;try{$('#typeIn').focus();}catch(e){}}
+}
+function drawTimer(){
+ var c=pub&&pub.clue;if(!c||!c.total||c.done){$('#cTimer').style.display='none';return;}
+ var left=c.paused?c.left:Math.max(0,c.left-(Date.now()-recv.t)/1000);
+ $('#cTimer').style.display='flex';$('#cNum').textContent=Math.ceil(left);$('#cBar').style.width=(left/c.total*100)+'%';$('#cBar').classList.toggle('low',left<=5);
+}
+setInterval(function(){if(pub&&pub.clue&&!pub.clue.done)drawTimer();},250);
+
+/* ---------- sending ---------- */
+function send(kind,val){
+ if(!pub||!pub.clue||busy)return;
+ busy=true;
+ T.set(IGQ.roomPath(room,'ans/'+uid),{seq:++seq,n:pub.clue.n,k:kind,v:String(val).slice(0,60)});
+ render();
+ setTimeout(function(){if(busy){busy=false;render();}},4000);
+}
+function sendReq(what){
+ if(!pub||!pub.clue||busy)return;busy=true;
+ T.set(IGQ.roomPath(room,'req/'+uid),{seq:++seq,n:pub.clue.n,what:what});
+ render();
+ setTimeout(function(){if(busy){busy=false;render();}},4000);
+}
+$('#typeBtn').addEventListener('click',function(){var v=$('#typeIn').value;if(!v.trim())return;send('typed',v);});
+$('#typeIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var v=$('#typeIn').value;if(v.trim())send('typed',v);}});
+$('#hintBtn').addEventListener('click',function(){sendReq('hint');});
+$('#bankBtn').addEventListener('click',function(){sendReq('bank');});
+
+window.IGQ_TEAM={view:function(){return pub;},uid:function(){return uid;}};
+if(window.console&&console.info)console.info('Il Gran Quiz LIVE · original work by Assunta Scotto · December 1, 2026');
+})();
+</script>
+</body>
+</html>
