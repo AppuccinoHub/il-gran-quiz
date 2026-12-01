@@ -11,6 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Assunta Scotto">
 <meta name="copyright" content="© 2026 Assunta Scotto. Created November 24 to December 1, 2026.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Il Gran Quiz — projected game (teacher)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -134,6 +135,39 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 .chip.tap:hover{transform:translateY(-3px);filter:brightness(1.05)}
 .chip.wrong{border-color:var(--red);background:linear-gradient(#ffe0e3,#f7a8af)}
 @media(max-width:700px){.erow{grid-template-columns:1fr}.teamsin{grid-template-columns:1fr}}
+
+/* Live class play (only used when ?live=1) */
+body.live-mode #boardscr.on{grid-template-rows:auto auto minmax(0,1fr) auto}
+.live-box{margin:0 auto 16px;padding:12px 16px;background:rgba(246,199,68,.12);border:2px solid var(--gold);border-radius:16px;text-align:left;width:min(620px,100%);display:flex;align-items:center;gap:16px}
+.live-kicker,.lb-kicker{font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);font-size:12px}
+.live-code,.lb-code{font-family:'Oswald',sans-serif;font-size:clamp(44px,8vw,80px);letter-spacing:.14em;color:var(--gold);line-height:1;text-shadow:0 3px 0 #8a6200}
+.live-qr{width:140px;height:140px;margin:0;background:#fff;padding:6px;border-radius:8px;flex:none}
+.live-qr img,.live-qr canvas,.lb-qr img,.lb-qr canvas{display:block;width:100%;height:100%}
+.live-url{font-family:'Oswald',sans-serif;font-size:clamp(16px,2.4vw,24px);color:var(--gold2);word-break:break-all;margin:4px 0}
+.live-status{font-weight:800;color:var(--mute);margin-top:4px}
+.live-help{margin:8px 0 0;color:var(--ink);font-size:14px;line-height:1.4}
+.live-bar{display:flex;align-items:center;gap:12px;padding:6px 14px 8px;background:rgba(3,8,32,.55);border-bottom:1px solid #243b94}
+.lb-qr{width:88px;height:88px;background:#fff;padding:4px;border-radius:6px;flex:none}
+.lb-main{flex:1;min-width:0}
+.lb-status{font-weight:800;color:var(--mute);font-size:13px}
+.buzz-dock{width:min(720px,100%);margin:4px auto 8px;background:rgba(0,0,0,.28);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px}
+.buzz-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.buzz-state{font-weight:800;color:var(--gold2)}
+.buzz-list{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:800}
+.buzz-list li{background:rgba(255,255,255,.07);border-radius:999px;padding:3px 10px}
+.buzz-list li.now{background:var(--gold);color:#2a1f00}
+.buzz-list li.empty{font-weight:700;color:var(--mute);background:none}
+.buzz-list span{font-weight:700;opacity:.8}
+.live-members{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px;min-height:22px}
+.live-chip{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.1);border-radius:999px;padding:1px 6px 1px 8px;font-size:11px;font-weight:800}
+.live-chip.off{opacity:.45}
+.live-chip .kick{background:none;border:0;color:#ffb4b9;font-size:14px;padding:0 2px;line-height:1;cursor:pointer}
+.live-members .ghost{color:var(--mute);font-size:11px;font-weight:700}
+#livePlayersDlg{display:none;position:fixed;inset:0;background:rgba(3,8,30,.75);z-index:85;align-items:center;justify-content:center;padding:16px}
+#livePlayersDlg.on{display:flex}
+.live-pdlg{width:min(560px,100%);background:#0d2260}
+body.live-mode #stuBtn{display:none !important}
+
 </style>
 </head>
 <body>
@@ -353,6 +387,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 <div class="stamp">Il Gran Quiz · created by Assunta Scotto · Dec 1, 2026</div>
 
 <script>window.IGQ_START='teacher';</script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+<script src="live.js"></script>
 <script>
 (function(){
 'use strict';
@@ -649,9 +686,9 @@ $('#startBtn').addEventListener('click',function(){
  if(!/^[0-9]{4,8}$/.test(pinv)){$('#setupErr').textContent='Choose a Teacher PIN with 4 to 8 digits.';return;}
  $('#setupErr').textContent='';
  state={mode:'class',board:+$('#boardSel').value,teams:names.map(function(n){return{name:n,score:0};}),used:{},turn:0,secs:+$('#secs').value,penalty:$('#penalty').checked,level:$('#level').value,rot:$('#rotSel').value,picks:makePicks(+$('#boardSel').value,$('#rotSel').value),pin:pinv,steal:$('#steal').checked,stealPct:$('#stealPct').value,log:[]};
- persist();renderBoard();show('boardscr');
+ persist();renderBoard();show('boardscr');if(window.IGQLive&&IGQLive.wanted())IGQLive.onGameStart();
 });
-$('#resumeBtn').addEventListener('click',function(){if(classSaved){state=classSaved;renderBoard();show('boardscr');}});
+$('#resumeBtn').addEventListener('click',function(){if(classSaved){state=classSaved;renderBoard();show('boardscr');if(window.IGQLive&&IGQLive.wanted())IGQLive.onGameStart();}});
 $('#setupEdit').addEventListener('click',function(){openEditor('setup',+$('#boardSel').value||0);});
 function refreshSetup(){$('#resumeBtn').style.display=classSaved?'inline-block':'none';$('#sResume').style.display=stuSaved?'inline-block':'none';}
 
@@ -685,6 +722,14 @@ function renderScore(){
   else{nm.style.cursor='default';}
   var p=el('div','pts'+(t.score<0?' neg':''),String(t.score));
   d.appendChild(nm);d.appendChild(p);
+  if(window.IGQLive&&IGQLive.active()){
+    var at=IGQLive.answeringTeam();
+    if(cur&&at===i){
+     d.classList.add('turn');
+     if(!d.querySelector('.go'))d.appendChild(el('div','go',cur.stealing?'STEAL':'BUZZ'));
+    }
+    IGQLive.decorateTeam(d,i);
+  }
   if(false){
    var adj=el('div','adj');
    [[-100,'\u2212100'],[100,'+100']].forEach(function(x){var bt=el('button',null,x[1]);bt.setAttribute('aria-label',t.name+' '+x[1]);
@@ -693,6 +738,7 @@ function renderScore(){
   }
   s.appendChild(d);
  });
+ if(window.IGQLive&&IGQLive.wanted())IGQLive.push();
 }
 $('#editBtn').addEventListener('click',function(){openEditor('boardscr',state.board);});
 $('#newBtn').addEventListener('click',function(){
@@ -727,7 +773,7 @@ function updateButtons(){
  bb.textContent='Show word bank'+(cost?' (\u221215%)':' (free)');
  $('#worth').textContent='Worth '+pts()+' points'+(cur.stu?(cur.typed&&state.mode==='student'?' \u00b7 type your answer':' \u00b7 tap your answer'):' \u00b7 students call out the answer');
 }
-function showHint(){cur.hintOn=true;var b=$('#hintBox');b.textContent=cur.cl.h;b.style.display='block';}
+function showHint(){cur.hintOn=true;var b=$('#hintBox');b.textContent=cur.cl.h;b.style.display='block';if(window.IGQLive&&IGQLive.wanted())IGQLive.push();}
 function showBank(){
  cur.bankOn=true;var bk=$('#bank');bk.innerHTML='';
  cur.bankOrder.forEach(function(w){var c=el('div','chip',w);c.dataset.w=w;
@@ -749,7 +795,7 @@ function openClue(c,r){
  $('#clueAns').textContent=cl.a;$('#clueAns').classList.add('hid');$('#clueRes').textContent='';$('#clueRes').className='result';
  $('#hintBox').style.display='none';$('#bank').style.display='none';
  $('#typeBox').style.display='none';$('#typeIn').value='';
- $('#judge').style.display=cur.stu?'none':'flex';$('#okBtn').disabled=false;$('#noBtn').disabled=false;$('#revealBtn').disabled=false;
+ $('#judge').style.display=(cur.stu&&!(window.IGQLive&&IGQLive.wanted()))?'none':'flex';$('#okBtn').disabled=false;$('#noBtn').disabled=false;$('#revealBtn').disabled=false;
  $('#doneClue').style.display='none';$('#cancelClue').style.display='none';
  if(!cur.typed&&cl.w.length)showBank();
  if(cur.typed&&state.mode==='student')$('#typeBox').style.display='flex';
@@ -758,6 +804,7 @@ function openClue(c,r){
  if(state.secs>0)ct.set(state.secs);
  $('#clue').classList.add('on');sndOpen();
  if(cur.typed&&state.mode==='student')$('#typeIn').focus();
+ if(window.IGQLive&&IGQLive.wanted())IGQLive.onOpenClue();
 }
 function revealClue(){
  if(!cur)return;$('#clueAns').classList.remove('hid');$('#revealBtn').disabled=true;ct.stop();
@@ -798,6 +845,20 @@ function nextStealer(msg){
  updateButtons();
 }
 function startSteal(timeout){
+ if(window.IGQLive&&IGQLive.active()){
+  var lived=IGQLive.answeringTeam();
+  IGQLive.markTried(lived!=null?lived:state.turn);
+  var q=IGQLive.stealQueue();
+  if(!q.length){
+   cur.retried=true;sndNo();IGQLive.reopenExceptTried();
+   $('#clueWho').textContent='Buzzers open for a steal';
+   var rs=$('#clueRes');rs.textContent=(timeout?'Time is up. ':'Not this time. ')+'Other teams can buzz to steal.';rs.className='result no';
+   renderScore();return;
+  }
+  cur.stealQueue=q;cur.stealing=true;cur.retried=true;
+  sndNo();nextStealer((timeout?'Time is up. ':'Not this time. ')+'Steal!');
+  IGQLive.push();return;
+ }
  var n=state.teams.length,q=[];
  for(var k=1;k<n;k++)q.push((state.turn+k)%n);
  cur.stealQueue=q;cur.stealing=true;cur.retried=true;
@@ -811,7 +872,8 @@ function stuDone(correct,timeout){
   if(cur.stealQueue.length&&stealOpen()){sndNo();nextStealer((timeout?'Time is up. ':'Not this time. ')+'Next team can steal.');return;}
   sndNo();finishClue('Nobody got it. The answer is above.','no');return;
  }
- var ti=cls?state.turn:0,t=state.teams[ti],p;
+ var liveT=(window.IGQLive&&IGQLive.active())?IGQLive.answeringTeam():null;
+ var ti=!cls?0:(cur.stealing?cur.stealIdx:(liveT!=null?liveT:state.turn)),t=state.teams[ti],p;
  if(correct){p=pts();if(cur.retried)p=Math.max(25,Math.round(p*0.5/5)*5);award(ti,p);sndOk();
   finishClue((cls?t.name+' +':'Correct! +')+p,'ok');return;}
  if(cls&&state.penalty){var pen=VALUES[cur.r];award(ti,-pen);}
@@ -840,6 +902,7 @@ function closeClue(markUsed){
   if(state.mode==='student')state.pturn=(state.pturn+1)%state.players.length;
   else{state.log=state.log||[];state.log.push({key:key,awards:cur.awards||[],prevTurn:state.turn});state.turn=(state.turn+1)%state.teams.length;}
   persist();}
+ if(window.IGQLive&&IGQLive.wanted())IGQLive.onCloseClue();
  cur=null;renderBoard();
 }
 $('#revealBtn').addEventListener('click',revealClue);
@@ -860,6 +923,7 @@ document.addEventListener('keydown',function(e){
 
 /* final */
 function openFinal(){
+ if(window.IGQLive&&IGQLive.wanted())IGQLive.onFinal();
  var f=B().final;
  fin={stage:1,wagers:[],awarded:{}};
  $('#fCat').textContent=f.cat;
@@ -871,7 +935,7 @@ function openFinal(){
   var inp=el('input');inp.type='number';inp.min=0;inp.max=Math.max(0,t.score);inp.value=0;inp.id='wg'+i;
   box.appendChild(lab);box.appendChild(inp);w.appendChild(box);
  });
- show('finalscr');
+ show('finalscr');if(window.IGQLive&&IGQLive.wanted())IGQLive.push();
 }
 $('#fBack').addEventListener('click',function(){renderBoard();show('boardscr');});
 $('#fSkip').addEventListener('click',function(){ask('Skip the bonus round and show the winner?',function(){showWinner();},'Show winner');});
@@ -889,13 +953,13 @@ $('#fLock').addEventListener('click',function(){
  state.teams.forEach(function(t,i){
   var box=el('div','aw');box.appendChild(el('b',null,t.name+' · wager '+ws[i]));
   var row=el('div','row'),ok=el('button','btn small green','Correct'),no=el('button','btn small redb','Wrong'),res=el('div','res','');
-  function done(sign){if(fin.awarded[i])return;fin.awarded[i]=true;t.score+=sign*ws[i];ok.disabled=no.disabled=true;box.classList.add('done');res.textContent=(sign>0?'+':'−')+ws[i];persist();if(sign>0)sndOk();else sndNo();}
+  function done(sign){if(fin.awarded[i])return;fin.awarded[i]=true;t.score+=sign*ws[i];ok.disabled=no.disabled=true;box.classList.add('done');res.textContent=(sign>0?'+':'−')+ws[i];persist();if(window.IGQLive&&IGQLive.wanted())IGQLive.push();if(sign>0)sndOk();else sndNo();}
   ok.addEventListener('click',function(){done(1);});no.addEventListener('click',function(){done(-1);});
   row.appendChild(ok);row.appendChild(no);box.appendChild(row);box.appendChild(res);aw.appendChild(box);
  });
- ft.set(60);$('#fReveal').focus();
+ ft.set(60);$('#fReveal').focus();if(window.IGQLive&&IGQLive.wanted())IGQLive.push();
 });
-function revealFinal(){$('#fAns').classList.remove('hid');$('#fReveal').disabled=true;ft.stop();}
+function revealFinal(){$('#fAns').classList.remove('hid');$('#fReveal').disabled=true;ft.stop();if(window.IGQLive&&IGQLive.wanted())IGQLive.push();}
 $('#fReveal').addEventListener('click',revealFinal);
 $('#fTog').addEventListener('click',function(){ft.toggle();});
 $('#fWin').addEventListener('click',function(){
@@ -905,7 +969,7 @@ $('#fWin').addEventListener('click',function(){
 });
 
 /* winner */
-function showWinner(){
+function showWinner(){if(window.IGQLive&&IGQLive.wanted())IGQLive.onFinal();
  var sorted=state.teams.slice().sort(function(a,b){return b.score-a.score;});
  var top=sorted[0].score,winners=sorted.filter(function(t){return t.score===top;});
  $('#winTitle').textContent=winners.length>1?'Pareggio! A tie!':'Complimenti, '+winners[0].name+'!';
@@ -1094,6 +1158,16 @@ $('#chkBtn').addEventListener('click',function(){
 
 /* init */
 buildBoardSelect();buildTeamInputs();refreshSetup();
+if(window.IGQLive&&IGQLive.wanted()){
+ IGQLive.attach({
+  getState:function(){return state;},
+  getCur:function(){return cur;},
+  getFin:function(){return typeof fin!=='undefined'?fin:null;},
+  getBoard:function(){return state?B():null;},
+  colors:TEAMCOLORS,
+  values:VALUES
+ });
+}
 if(window.IGQ_START==='student'){var sb=$('#sBack');if(sb)sb.style.display='none';show('stuSetup');}
 
 if(window.console&&console.info)console.info('Il Gran Quiz · original work by Assunta Scotto · Dec 1, 2026');

@@ -11,6 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Assunta Scotto">
 <meta name="copyright" content="© 2026 Assunta Scotto. Created December 1, 2026.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Il Gran Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -23,7 +24,7 @@ h1{font-family:'Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;ma
 .tri{height:8px;background:linear-gradient(90deg,var(--green) 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
 .wrap{max-width:980px;margin:0 auto;padding:6vh 18px 70px}
 .sub{color:var(--mute);font-size:19px;margin:8px 0 28px;font-weight:700}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left}
+.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;text-align:left}
 .card{background:rgba(255,255,255,.06);border:1.5px solid #2c4296;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px}
 .card h2{font-family:'Oswald',sans-serif;margin:0;font-size:30px;color:var(--gold);letter-spacing:.03em}
 .card p{margin:0;color:var(--ink);line-height:1.45}
@@ -34,7 +35,7 @@ h1{font-family:'Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;ma
 .linkbox .l{color:var(--mute);font-weight:800}
 .linkbox .u{font-family:'Oswald',sans-serif;font-size:clamp(24px,4.4vw,48px);color:var(--gold);word-break:break-all;margin:6px 0;line-height:1.15}
 .stamp{margin-top:26px;font-size:12px;color:#6f84cc}
-@media(max-width:760px){.two{grid-template-columns:1fr}}
+@media(max-width:980px){.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -47,6 +48,11 @@ h1{font-family:'Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;ma
       <h2>Projected game</h2>
       <p>For you, on the big screen. Students call out answers and you click. The game checks the answer, runs steals and keeps score. You control everything.</p>
       <a class="btn" href="teacher.html" id="goTeacher">Teacher: start the game</a>
+    </div>
+    <div class="card">
+      <h2>Play live with the class</h2>
+      <p>You keep the board on the projector. A room code and QR appear on your screen. Students join on their Chromebook or phone, pick a team, and buzz in. You still award the points.</p>
+      <a class="btn" href="teacher.html?live=1" id="goLive">Teacher: start a live room</a>
     </div>
     <div class="card">
       <h2>Student version</h2>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<!--
+  IL GRAN QUIZ LIVE — student join + buzz
+  Original work created for Assunta Scotto, December 1, 2026.
+  © 2026 Assunta Scotto. All rights reserved.
+  If you are reading this on a site that is not Assunta Scotto's, it was copied without permission.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Assunta Scotto">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#050e30">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Il Gran Quiz — join the room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#050e30;--navy2:#0e2468;--gold:#f6c744;--gold2:#ffe38a;--green:#0aa355;--red:#d7313d;--ink:#f4f7ff;--mute:#a9bbee;--line:#3a56b5}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#1a3bb0 0,var(--navy2) 38%,var(--navy) 80%);color:var(--ink);font-family:'Nunito',system-ui,sans-serif}
+body{min-height:100dvh;display:flex;flex-direction:column}
+.tri{height:8px;background:linear-gradient(90deg,var(--green) 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
+h1,h2,.disp{font-family:'Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;font-weight:700;margin:0}
+.wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px 40px;width:100%;max-width:560px;margin:0 auto}
+h1{font-size:clamp(40px,12vw,72px);color:var(--gold);text-shadow:0 4px 0 #8a6200,0 10px 24px rgba(0,0,0,.5);line-height:1;text-align:center}
+.sub{color:var(--mute);font-weight:800;margin:8px 0 22px;text-align:center}
+.card{background:rgba(255,255,255,.06);border:1.5px solid #2c4296;border-radius:18px;padding:22px;width:100%}
+label{display:block;font-weight:800;color:var(--gold2);margin:0 0 6px}
+input,select{font-family:inherit;font-size:18px;border-radius:10px;border:1.5px solid var(--line);background:#091650;color:var(--ink);padding:12px 12px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.field{margin-bottom:14px}
+.btn{background:linear-gradient(#ffdf7a,var(--gold));color:#2a1f00;border:0;border-radius:12px;padding:14px 22px;font-weight:800;font-size:18px;box-shadow:0 4px 0 #b88a12,0 8px 18px rgba(0,0,0,.25);font-family:inherit;cursor:pointer;width:100%}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.err{color:#ffb4b9;font-weight:700;min-height:22px;margin-top:8px;text-align:center}
+.hint{color:var(--mute);font-size:14px;line-height:1.4}
+.teams{display:grid;gap:8px}
+.tbtn{display:flex;align-items:center;gap:10px;background:#091650;border:2px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font-weight:800;font-size:17px;cursor:pointer;font-family:inherit;text-align:left}
+.tbtn .dot{width:16px;height:16px;border-radius:50%;background:var(--tc);flex:none}
+.tbtn[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,199,68,.28);background:rgba(246,199,68,.16)}
+.screen{display:none;width:100%}
+.screen.on{display:block}
+.play{text-align:center}
+.play .scoreline{font-weight:800;color:var(--gold2);margin:0 0 8px;font-size:18px}
+.play .clue{font-family:'Oswald',sans-serif;font-size:clamp(26px,7vw,44px);line-height:1.25;min-height:2.6em;margin:10px 0 18px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.play .wait{color:var(--mute);font-size:20px;font-weight:800;padding:20px 0}
+.buzz{width:min(78vw,340px);height:min(78vw,340px);max-width:100%;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe38a,var(--gold) 45%,#c49210);color:#2a1f00;font-family:'Oswald',sans-serif;font-size:clamp(42px,12vw,72px);letter-spacing:.06em;text-shadow:0 2px 0 rgba(255,255,255,.35);box-shadow:0 14px 0 #8a6200,0 22px 40px rgba(0,0,0,.4);cursor:pointer;margin:8px auto 14px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;user-select:none}
+.buzz:active:not(:disabled){transform:translateY(8px);box-shadow:0 6px 0 #8a6200,0 12px 24px rgba(0,0,0,.35)}
+.buzz:disabled{background:radial-gradient(circle at 35% 30%,#7a86b8,#3a4a88);color:#d5dcff;box-shadow:0 8px 0 #1a2558;cursor:default}
+.buzz.won{background:radial-gradient(circle at 35% 30%,#b7ffd2,#0aa355 50%,#05602f);color:#fff;box-shadow:0 14px 0 #05602f}
+.buzz.late{background:radial-gradient(circle at 35% 30%,#ffd0d4,#d7313d 50%,#8e1620);color:#fff;box-shadow:0 14px 0 #8e1620}
+.rank{font-weight:800;font-size:20px;min-height:28px;margin-bottom:8px}
+.you{font-weight:800}
+.wager{display:flex;gap:8px;margin:12px 0}
+.wager input{text-align:center;font-size:28px;font-weight:800}
+.stamp{text-align:center;font-size:11px;color:#6f84cc;padding:8px}
+.status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7dffb0;margin-right:6px}
+.status-dot.off{background:#ffb4b9}
+</style>
+</head>
+<body>
+<div class="tri"></div>
+<div class="wrap">
+  <section class="screen on" id="joinScr">
+    <h1>Il Gran Quiz</h1>
+    <div class="sub">Join your team</div>
+    <div class="card">
+      <div class="field"><label for="codeIn">Room code from the board</label>
+        <input id="codeIn" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCDE"></div>
+      <div class="field"><label for="nameIn">Your nickname</label>
+        <input id="nameIn" maxlength="20" autocomplete="nickname" placeholder="First name or a nickname">
+        <div class="hint">Use a first name or a nickname — not a last name.</div></div>
+      <div class="field"><label>Your team</label>
+        <div class="hint" id="teamHint">You can change this after you join, once the team names appear.</div>
+        <div class="teams" id="teamBox"></div></div>
+      <button class="btn" id="joinBtn">Join the room</button>
+      <div class="err" id="joinErr"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="playScr">
+    <div class="play">
+      <h1 style="font-size:clamp(28px,8vw,44px)">Il Gran Quiz</h1>
+      <div class="you" id="youLine"></div>
+      <div class="scoreline" id="scoreLine"></div>
+      <div class="teams" id="playTeams" style="margin:0 auto 12px;max-width:400px;text-align:left"></div>
+      <div class="rank" id="rankLine"></div>
+      <div class="clue" id="clueBox"><div class="wait" id="waitBox">Waiting for the next clue…</div></div>
+      <button type="button" class="buzz" id="buzzBtn" disabled>BUZZ</button>
+      <div id="finalBox" style="display:none">
+        <div class="hint" id="finalHint"></div>
+        <div class="wager" id="wagerRow">
+          <input id="wagerIn" type="number" min="0" step="25" inputmode="numeric">
+          <button class="btn" id="wagerBtn" style="width:auto">Send wager</button>
+        </div>
+        <div class="field" id="finalAnsRow" style="display:none;text-align:left">
+          <label for="finalIn">Your answer (optional)</label>
+          <input id="finalIn" maxlength="80" autocomplete="off">
+          <button class="btn" id="finalBtn" style="margin-top:8px">Send answer</button>
+        </div>
+        <div class="hint" id="finalMsg"></div>
+      </div>
+      <div class="err" id="playErr"></div>
+    </div>
+  </section>
+</div>
+<div class="stamp">Il Gran Quiz · Assunta Scotto · Dec 1, 2026</div>
+<script src="vendor/peerjs.min.js"></script>
+<script src="live.js"></script>
+<script>
+(function(){
+ var L=window.IGQLive;
+ var picked=0, joined=false;
+ function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});document.getElementById(id).classList.add('on');}
+ function qcode(){var m=/[?&]c=([A-Za-z]+)/.exec(location.search);return m?L.cleanCode(m[1]):'';}
+ function paintTeams(teams){
+  var box=document.getElementById('teamBox');
+  if(!teams||!teams.length){box.innerHTML='';return;}
+  document.getElementById('teamHint').textContent='Tap your team.';
+  box.innerHTML=teams.map(function(t,i){
+   return '<button type="button" class="tbtn" data-team="'+i+'" aria-pressed="'+(picked===i)+'"><span class="dot" style="--tc:'+t.color+'"></span>'+t.name+'</button>';
+  }).join('');
+ }
+ document.getElementById('teamBox').addEventListener('click',function(e){
+  var b=e.target.closest('[data-team]');if(!b)return;
+  picked=+b.getAttribute('data-team');
+  [].forEach.call(document.querySelectorAll('#teamBox .tbtn'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+ });
+ document.getElementById('playTeams').addEventListener('click',function(e){
+  var b=e.target.closest('[data-playteam]');if(!b)return;
+  picked=+b.getAttribute('data-playteam');
+  L.studentSetTeam(picked);
+ });
+ var pre=qcode();
+ if(pre)document.getElementById('codeIn').value=pre;
+
+ /* If a code is in the URL, peek by connecting after join only. Teams come after join-ok state. */
+
+ document.getElementById('joinBtn').addEventListener('click',function(){
+  var err=document.getElementById('joinErr');err.textContent='';
+  var code=L.cleanCode(document.getElementById('codeIn').value);
+  var name=L.cleanName(document.getElementById('nameIn').value);
+  document.getElementById('joinBtn').disabled=true;
+  document.getElementById('joinBtn').textContent='Joining…';
+  L.studentConnect(code,name,picked).then(function(){
+   joined=true;show('playScr');render();
+  }).catch(function(e){
+   err.textContent=(e&&e.message)||'Could not join.';
+   document.getElementById('joinBtn').disabled=false;
+   document.getElementById('joinBtn').textContent='Join the room';
+  });
+ });
+
+ L.setStudentHandler(function(){
+  var s=L.getStudent();
+  if(s&&s.state&&s.state.teams)paintTeams(s.state.teams);
+  if(s&&s.accepted){show('playScr');}
+  if(s&&s.status&&!s.accepted&&!s.kicked){
+   document.getElementById('joinErr').textContent=s.status;
+   document.getElementById('joinBtn').disabled=false;
+   document.getElementById('joinBtn').textContent='Join the room';
+  }
+  render();
+ });
+
+ document.getElementById('buzzBtn').addEventListener('click',function(){
+  L.studentBuzz();
+  this.disabled=true;
+ });
+ document.getElementById('wagerBtn').addEventListener('click',function(){
+  L.studentWager(document.getElementById('wagerIn').value);
+  document.getElementById('finalMsg').textContent='Wager sent.';
+ });
+ document.getElementById('finalBtn').addEventListener('click',function(){
+  L.studentFinal(document.getElementById('finalIn').value);
+  document.getElementById('finalMsg').textContent='Answer sent to the teacher.';
+ });
+
+ function render(){
+  var s=L.getStudent();if(!s)return;
+  if(s.kicked){
+   document.getElementById('playErr').textContent=s.status||'You were removed from the room.';
+   document.getElementById('buzzBtn').disabled=true;
+   return;
+  }
+  var st=s.state;if(!st){
+   document.getElementById('youLine').textContent=(s.name||'')+' · connecting…';
+   return;
+  }
+  var team=st.teams[s.team]||st.teams[0];
+  document.getElementById('youLine').innerHTML='<span class="status-dot'+(st.status==='ready'?'':' off')+'"></span>'+s.name+' · '+(team?team.name:'');
+  document.getElementById('scoreLine').textContent=team?('Team score: '+team.score):'';
+  var buzz=document.getElementById('buzzBtn');
+  var rank=document.getElementById('rankLine');
+  var clueBox=document.getElementById('clueBox');
+  var finalBox=document.getElementById('finalBox');
+  var order=st.buzz&&st.buzz.order||[];
+  var my=order.filter(function(o){return o.name&&o.name.toLowerCase()===String(s.name).toLowerCase();})[0];
+  var myI=-1;order.forEach(function(o,i){if(o.name&&o.name.toLowerCase()===String(s.name).toLowerCase())myI=i;});
+
+  if(st.view==='clue'&&st.clue){
+   finalBox.style.display='none';
+   clueBox.innerHTML=st.clue.text+(st.clue.hint?'<div class="hint" style="margin-top:10px">Hint: '+st.clue.hint+'</div>':'');
+   var open=st.buzz&&st.buzz.open;
+   var already=myI>=0;
+   buzz.disabled=!open||already||!!st.clue.resolved;
+   buzz.className='buzz'+(myI===0?' won':(myI>0?' late':''));
+   buzz.textContent=myI===0?'1st!':(myI>0?(myI+1):'BUZZ');
+   if(st.clue.resolved)rank.textContent=st.clue.who||'';
+   else if(myI===0)rank.textContent='You buzzed first! Wait for the teacher.';
+   else if(myI>0)rank.textContent='You are #'+(myI+1)+' · '+order[0].name+' buzzed first.';
+   else if(open&&order[0])rank.textContent=order[0].name+' buzzed first. You can still buzz for a later try.';
+   else if(open)rank.textContent='Buzz when you know it!';
+   else if(order[0])rank.textContent=order[0].name+' buzzed first.';
+   else rank.textContent='Buzzers are locked.';
+  }else if(st.view==='final-wager'||st.view==='final-clue'){
+   buzz.style.display='none';
+   finalBox.style.display='block';
+   var max=team?Math.max(0,team.score):0;
+   document.getElementById('wagerIn').max=max;
+   if(st.view==='final-wager'){
+    clueBox.innerHTML='<div class="wait">Final round: '+(st.final&&st.final.cat?st.final.cat:'')+'</div>';
+    document.getElementById('finalHint').textContent='Wager from 0 to '+max+' points.';
+    document.getElementById('wagerRow').style.display='flex';
+    document.getElementById('finalAnsRow').style.display='none';
+    rank.textContent='Enter your team wager.';
+   }else{
+    clueBox.innerHTML=(st.final&&st.final.clue)||'';
+    document.getElementById('wagerRow').style.display='none';
+    document.getElementById('finalAnsRow').style.display='block';
+    rank.textContent='Optional: type an answer for your teacher.';
+   }
+  }else if(st.view==='winner'){
+   buzz.style.display='none';finalBox.style.display='none';
+   var win=st.teams.slice().sort(function(a,b){return b.score-a.score;})[0];
+   clueBox.innerHTML='<div class="wait">Game over'+(win?(' · '+win.name+' with '+win.score):'')+'</div>';
+   rank.textContent='Your team: '+(team?team.score:'');
+  }else{
+   buzz.style.display='';
+   buzz.className='buzz';buzz.textContent='BUZZ';buzz.disabled=true;
+   finalBox.style.display='none';
+   clueBox.innerHTML='<div class="wait">'+(st.view==='lobby'||!st.view?'You are in! Pick your team, then wait for the teacher to start.':'Waiting for the next clue…')+'</div>';
+   rank.textContent='';
+  }
+  var pt=document.getElementById('playTeams');
+  if(pt){
+   if(st.view==='clue'||st.view==='final-wager'||st.view==='final-clue'||st.view==='winner'){pt.innerHTML='';}
+   else{
+    pt.innerHTML=st.teams.map(function(tm,i){
+     return '<button type="button" class="tbtn" data-playteam="'+i+'" aria-pressed="'+(s.team===i)+'"><span class="dot" style="--tc:'+tm.color+'"></span>'+tm.name+'</button>';
+    }).join('');
+   }
+  }
+  if(s.status==='disconnected')document.getElementById('playErr').textContent='Disconnected — trying to rejoin…';
+  else if(!s.kicked)document.getElementById('playErr').textContent='';
+ }
+})();
+</script>
+</body>
+</html>
