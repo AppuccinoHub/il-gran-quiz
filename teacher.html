@@ -168,6 +168,33 @@ body.live-mode #boardscr.on{grid-template-rows:auto auto minmax(0,1fr) auto}
 .live-pdlg{width:min(560px,100%);background:#0d2260}
 body.live-mode #stuBtn{display:none !important}
 
+
+.course-field{margin-bottom:14px}
+.course-picks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.course-picks .cbtn{flex:1 1 0;min-width:72px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:14px;border:2px solid #2c4296;background:rgba(8,18,60,.8);color:var(--ink);cursor:pointer;font-family:'Nunito',sans-serif}
+.course-picks .cbtn .cshort{font-family:'Oswald',sans-serif;font-size:22px;color:var(--gold);letter-spacing:.06em}
+.course-picks .cbtn .clabel{font-size:12px;font-weight:800;color:var(--mute)}
+.course-picks .cbtn[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(#1a2f80,#12205c);box-shadow:0 0 0 2px rgba(246,199,68,.25)}
+.course-picks .cbtn[aria-pressed="true"] .clabel{color:var(--gold2)}
+.course-blurb{color:var(--mute);font-size:14px;font-weight:700;margin:4px 0 8px;line-height:1.4}
+.course-tag{display:inline-block;margin-left:10px;padding:3px 12px;border-radius:999px;background:var(--gold);color:#1a1404;font-family:'Oswald',sans-serif;font-size:clamp(16px,2vw,22px);letter-spacing:.06em;vertical-align:middle}
+.tile .src-badge,.src-badge{display:inline-block;margin:4px 0 0;padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.4);color:var(--gold2);font:800 11px/1.3 Nunito,sans-serif;letter-spacing:.08em}
+.tile .src-badge{margin-top:0;position:absolute;top:6px;right:6px;font-size:clamp(9px,1vw,12px);z-index:1}
+.tile{position:relative}
+.clue-badge{display:inline-block;margin:0 8px 8px 0;padding:3px 10px;border-radius:999px;background:rgba(246,199,68,.15);border:1px solid var(--gold);color:var(--gold2);font:800 13px Nunito,sans-serif;letter-spacing:.1em}
+.src-tag,.draft-tag,.hidden-tag{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;font:800 11px Nunito,sans-serif;letter-spacing:.06em}
+.src-tag{background:#1c2c70;color:var(--gold2)}
+.draft-tag{background:#5a3a00;color:#ffd78a}
+.hidden-tag{background:#3a1a1a;color:#ffb4b9}
+.bank-row{border:1px solid #2c4296;border-radius:14px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.04)}
+.bank-row.is-draft{border-color:#c4922a}
+.bank-row.is-hidden{opacity:.55}
+.bank-meta{margin-bottom:6px}
+.bank-q{font-weight:800;margin:0 0 4px}
+.bank-a{color:var(--mute);font-size:14px}
+.bank-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#bankscr textarea,#bankscr input[type=text],#bankscr input:not([type]),#newQ,#newA,#newH,#newW,#newCat,#pasteBox{width:100%;box-sizing:border-box}
+
 </style>
 </head>
 <body>
@@ -208,6 +235,7 @@ body.live-mode #stuBtn{display:none !important}
       <button class="btn ghost" id="resumeBtn" style="display:none">Resume saved game</button>
       <button class="btn ghost" id="stuBtn" style="display:none">Student mode</button>
       <button class="btn ghost" id="setupEdit" style="display:none">Edit clues</button>
+      <button class="btn ghost" id="levelEditBtn">Edit level questions</button>
     </div>
     <div class="err" id="setupErr"></div>
   </div>
@@ -243,7 +271,7 @@ body.live-mode #stuBtn{display:none !important}
 
 <section class="screen" id="boardscr">
   <div class="top">
-    <div style="display:flex;align-items:baseline;flex-wrap:wrap"><h2>Il Gran Quiz Squadre</h2><span class="bn" id="boardName"></span></div>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap"><h2>Il Gran Quiz Squadre</h2><span class="course-tag" id="courseTag" hidden></span><span class="bn" id="boardName"></span></div>
     <div class="acts">
       <button class="btn small ghost" id="soundBtn">Sound: on</button>
       <button class="btn small ghost" id="tBtn">Teacher</button>
@@ -390,6 +418,8 @@ body.live-mode #stuBtn{display:none !important}
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script src="live.js"></script>
+<script src="bank.js"></script>
+<script src="levels.js"></script>
 <script>
 (function(){
 'use strict';
@@ -618,8 +648,9 @@ var classSaved=lsGet('igt_state1');if(!validState(classSaved)||classSaved.mode==
 var stuSaved=lsGet('igt_stu1');if(!validState(stuSaved)||stuSaved.mode!=='student'||!Array.isArray(stuSaved.players)||!stuSaved.players.length)stuSaved=null;
 var state=null;
 var cur=null,fin=null,editReturn='setup',editBoard=0,soundOn=true,actx=null;
-function B(){return data.boards[state.board];}
-function makePicks(bi,rot){
+function B(){return (state&&state.built)?state.built:data.boards[state.board];}
+function makePicks(bi,rot){ if(bi==='spiral'||bi===-1||(state&&state.built)){var p=[];for(var i=0;i<30;i++)p[i]=0;return p;}
+
  var p=[],i;for(i=0;i<30;i++)p.push(0);
  if(rot==='fixed')return p;
  var seen=lsGet('igq_seen');if(!seen||typeof seen!=='object')seen={};
@@ -672,6 +703,7 @@ function buildBoardSelect(){
  data.boards.forEach(function(b,i){var o=el('option',null,b.name);o.value=i;s.appendChild(o);});
  if(keep&&data.boards[+keep])s.value=keep;
  fillStuBoards();
+ if(window.IGQLevels)IGQLevels.fillBoardSelects();
 }
 function buildTeamInputs(){
  var n=+$('#nTeams').value,box=$('#teamsIn'),old=[].map.call(box.querySelectorAll('input'),function(i){return i.value;});
@@ -685,7 +717,7 @@ $('#startBtn').addEventListener('click',function(){
  var pinv=$('#pin').value.trim();
  if(!/^[0-9]{4,8}$/.test(pinv)){$('#setupErr').textContent='Choose a Teacher PIN with 4 to 8 digits.';return;}
  $('#setupErr').textContent='';
- state={mode:'class',board:+$('#boardSel').value,teams:names.map(function(n){return{name:n,score:0};}),used:{},turn:0,secs:+$('#secs').value,penalty:$('#penalty').checked,level:$('#level').value,rot:$('#rotSel').value,picks:makePicks(+$('#boardSel').value,$('#rotSel').value),pin:pinv,steal:$('#steal').checked,stealPct:$('#stealPct').value,log:[]};
+ state=(function(){var sel=$('#boardSel').value,course=(window.IGQLevels&&IGQLevels.currentPick())||'2',built=null,bi=sel;if(sel==='spiral'||(window.IGQLevels&&sel==='spiral')){built=IGQLevels.build(course);bi=-1;}else bi=+sel;return{mode:'class',board:bi,built:built,course:course,teams:names.map(function(n){return{name:n,score:0};}),used:{},turn:0,secs:+$('#secs').value,penalty:$('#penalty').checked,level:$('#level').value,rot:$('#rotSel').value,picks:makePicks(bi,$('#rotSel').value),pin:pinv,steal:$('#steal').checked,stealPct:$('#stealPct').value,log:[]};})();
  persist();renderBoard();show('boardscr');if(window.IGQLive&&IGQLive.wanted())IGQLive.onGameStart();
 });
 $('#resumeBtn').addEventListener('click',function(){if(classSaved){state=classSaved;renderBoard();show('boardscr');if(window.IGQLive&&IGQLive.wanted())IGQLive.onGameStart();}});
@@ -695,12 +727,16 @@ function refreshSetup(){$('#resumeBtn').style.display=classSaved?'inline-block':
 /* board */
 function allUsed(){return state&&Object.keys(state.used).length>=30;}
 function renderBoard(){
- var b=$('#board');b.innerHTML='';$('#boardName').textContent=B().name+' \u00b7 '+({easy:'Easy to win',standard:'Standard',hard:'Difficult'}[state.level||'easy']);
+ var b=$('#board');b.innerHTML='';
+ var courseLab=(state.course&&window.IGQLevels)?IGQLevels.label(state.course):'';
+ var tag=$('#courseTag'); if(tag){ tag.hidden=!courseLab; tag.textContent=courseLab; }
+ $('#boardName').textContent=B().name+' \u00b7 '+({easy:'Easy to win',standard:'Standard',hard:'Difficult'}[state.level||'easy']);
  B().cats.forEach(function(c,i){var d=el('div','cat',c.name);d.style.setProperty('--catc',CATCOLORS[i%6]);b.appendChild(d);});
  for(var r=0;r<5;r++){for(var c=0;c<6;c++){(function(c,r){
   var key=c+'-'+r,used=!!state.used[key];
   var t=el('button','tile'+(used?' used':'')+(r===4?' hardt':''),used?'':String(VALUES[r]));
-  if(!used&&(r===0||r===4)){t.appendChild(el('span','badge',r===0?'EASY WIN':'DIFFICULT'));}
+  if(!used&&(r===0||r===4)&&!(state.built&&state.built.spiral)){t.appendChild(el('span','badge',r===0?'EASY WIN':'DIFFICULT'));}
+  if(!used){ var sl=null; try{ sl=clueAt(c,r).srcLevel||clueAt(c,r).lv; }catch(e){} if(sl&&window.IGQLevels){ t.appendChild(el('span','src-badge',IGQLevels.short(sl))); } }
   t.disabled=used;t.setAttribute('aria-label',B().cats[c].name+' '+VALUES[r]+(used?' (used)':''));
   t.addEventListener('click',function(){openClue(c,r);});b.appendChild(t);})(c,r);}}
  var stuM=state.mode==='student';
@@ -790,6 +826,10 @@ function openClue(c,r){
  cur.typed=cl.w.length===0||(((state.level||'easy')==='hard')?r>=2:(cur.fill&&r>=2));
  cur.stu=(state.mode==='student')||!cur.typed;
  $('#clueTag').textContent=B().cats[c].name+' \u00b7 '+VALUES[r];
+ var badge=$('#clueSrcBadge');
+ if(!badge){badge=el('span','clue-badge');badge.id='clueSrcBadge';var tag=$('#clueTag');tag.parentNode.insertBefore(badge,tag.nextSibling);}
+ if(cl.srcLevel&&window.IGQLevels){badge.hidden=false;badge.textContent=IGQLevels.short(cl.srcLevel)+(cl.draft?' · draft':'');}
+ else {badge.hidden=true;badge.textContent='';}
  $('#clueWho').textContent=who+' is answering';
  $('#clueText').textContent=cl.q;
  $('#clueAns').textContent=cl.a;$('#clueAns').classList.add('hid');$('#clueRes').textContent='';$('#clueRes').className='result';
@@ -1123,7 +1163,7 @@ $('#sStart').addEventListener('click',function(){
  var n1=$('#sName1').value.trim(),n2=$('#sName2').value.trim();
  if(!n1){$('#sErr').textContent='Type your name first.';return;}
  var pl=[n1];if(n2)pl.push(n2);
- state={mode:'student',board:+$('#sBoardSel').value,teams:[{name:pl.join(' & '),score:0}],players:pl,pturn:0,used:{},turn:0,secs:+$('#sSecs').value,penalty:false,rot:$('#sRotSel').value,picks:makePicks(+$('#sBoardSel').value,$('#sRotSel').value)};
+ state=(function(){var sel=$('#sBoardSel').value,course=(window.IGQLevels&&IGQLevels.currentPick())||'2',built=null,bi=sel;if(sel==='spiral'){built=IGQLevels.build(course);bi=-1;}else bi=+sel;return{mode:'student',board:bi,built:built,course:course,teams:[{name:pl.join(' & '),score:0}],players:pl,pturn:0,used:{},turn:0,secs:+$('#sSecs').value,penalty:false,rot:$('#sRotSel').value,picks:makePicks(bi,$('#sRotSel').value)};})();
  $('#sErr').textContent='';persist();renderBoard();show('boardscr');
 });
 $('#sResume').addEventListener('click',function(){if(stuSaved){state=stuSaved;renderBoard();show('boardscr');}});
@@ -1158,6 +1198,12 @@ $('#chkBtn').addEventListener('click',function(){
 
 /* init */
 buildBoardSelect();buildTeamInputs();refreshSetup();
+
+if(window.IGQLevels){
+ IGQLevels.installPickers();
+ var bb=$('#levelEditBtn');
+ if(bb)bb.addEventListener('click',function(){IGQLevels.openEditor('setup');});
+}
 if(window.IGQLive&&IGQLive.wanted()){
  IGQLive.attach({
   getState:function(){return state;},

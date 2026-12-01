@@ -1,6 +1,6 @@
 # Il Gran Quiz
 
-Jeopardy-style review game for Italian 1 and 2. Hosted on GitHub Pages. No accounts to create.
+Jeopardy-style review game for Italian Levels 1–4 and AP. Hosted on GitHub Pages. No accounts to create.
 
 **Play here:** https://appuccinohub.github.io/il-gran-quiz/
 
@@ -19,9 +19,18 @@ Created by Assunta Scotto, December 1, 2026. © 2026 Assunta Scotto. All rights 
 2. A 5-letter room code and a QR code appear while you set up teams. Leave this tab open.
 3. Students on their Chromebook or phone scan the QR code, or go to the join page and type the code.
 4. Each student types a nickname (first name or a made-up name, not a last name) and picks a team.
-5. You start the game as usual and click tiles. When a clue is on the screen, students tap **BUZZ**. The first buzz is locked in, and later buzzes show in order. You click Correct or Not correct, same as always.
+5. On the setup screen, tap the level for this class (Level 1, 2, 3, 4, or AP). Leave **Spiral review** selected so the board is mostly that level, with a little review from earlier levels. Each clue has a small level badge (L1, L2, …). Then start the game and click tiles. When a clue is on the screen, students tap **BUZZ**. The first buzz is locked in, and later buzzes show in order. You click Correct or Not correct, same as always.
 6. You can lock or reopen buzzers, and remove a student from the room. If someone refreshes, they rejoin with the same nickname.
 7. For the bonus round, students can send a wager and an optional typed answer from their device; you still mark the points.
+
+
+## Choosing a level and editing questions
+
+1. Tap **Level 1**, **Level 2**, **Level 3**, **Level 4**, or **AP** at the top of the setup screen. The same choice is there for a live room, a projected game, and the solo student version.
+2. Keep **Spiral review (new mix each game)** unless you want one of the original classic boards.
+3. To add your own questions, or to approve or hide a drafted question, click **Edit level questions**. On a running game you may be asked for the Teacher PIN. Changes are saved in this browser. Use **Export questions** to keep a copy, and **Import questions** to load it on another computer.
+
+Draft questions (marked Draft) stay off the board until you approve them.
 
 If a student cannot connect, try refreshing their join page. Live play first uses PeerJS (browser-to-browser, plus a public TURN relay). If the school network blocks WebRTC, the game automatically falls back to an HTTPS relay (ntfy.sh, no signup). You do not need to set anything up. If both are blocked, keep going as a projected game: students call out answers and you click.
 

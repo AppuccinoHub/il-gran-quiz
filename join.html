@@ -59,6 +59,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
 .stamp{text-align:center;font-size:11px;color:#6f84cc;padding:8px}
 .status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7dffb0;margin-right:6px}
 .status-dot.off{background:#ffb4b9}
+.course{font-family:Oswald,sans-serif;color:var(--gold,#f6c744);letter-spacing:.08em;font-size:18px;margin:4px 0}
+.clue-badge{display:inline-block;margin:0 8px 8px 0;padding:3px 10px;border-radius:999px;background:rgba(246,199,68,.15);border:1px solid #f6c744;color:#ffe38a;font:800 13px Nunito,sans-serif;letter-spacing:.1em}
 </style>
 </head>
 <body>
@@ -85,6 +87,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
     <div class="play">
       <h1 style="font-size:clamp(28px,8vw,44px)">Il Gran Quiz</h1>
       <div class="you" id="youLine"></div>
+      <div class="course" id="courseLine"></div>
       <div class="scoreline" id="scoreLine"></div>
       <div class="teams" id="playTeams" style="margin:0 auto 12px;max-width:400px;text-align:left"></div>
       <div class="rank" id="rankLine"></div>
@@ -193,6 +196,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
   var team=st.teams[s.team]||st.teams[0];
   document.getElementById('youLine').innerHTML='<span class="status-dot'+(st.status==='ready'?'':' off')+'"></span>'+s.name+' · '+(team?team.name:'');
   document.getElementById('scoreLine').textContent=team?('Team score: '+team.score):'';
+  var cln=document.getElementById('courseLine');
+  if(cln) cln.textContent=st.courseLabel||(st.course?('Level '+st.course):'');
   var buzz=document.getElementById('buzzBtn');
   var rank=document.getElementById('rankLine');
   var clueBox=document.getElementById('clueBox');
@@ -203,7 +208,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
 
   if(st.view==='clue'&&st.clue){
    finalBox.style.display='none';
-   clueBox.innerHTML=st.clue.text+(st.clue.hint?'<div class="hint" style="margin-top:10px">Hint: '+st.clue.hint+'</div>':'');
+   clueBox.innerHTML=(st.clue.srcLevel?'<span class="clue-badge">'+(st.clue.srcLevel==='ap'?'AP':'L'+st.clue.srcLevel)+'</span>':'')+st.clue.text+(st.clue.hint?'<div class="hint" style="margin-top:10px">Hint: '+st.clue.hint+'</div>':'');
    var open=st.buzz&&st.buzz.open;
    var already=myI>=0;
    buzz.disabled=!open||already||!!st.clue.resolved;

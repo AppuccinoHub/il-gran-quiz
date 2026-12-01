@@ -97,7 +97,9 @@ function snapshot(){
    hint:c.hintOn?c.cl.h:'',
    resolved:!!c.resolved,
    stealing:!!c.stealing,
-   who:answeringLabel()
+   who:answeringLabel(),
+   srcLevel:c.cl.srcLevel||c.cl.lv||null,
+   draft:!!c.cl.draft
   };
  }
  var final=null;
@@ -112,7 +114,9 @@ function snapshot(){
   clue:clue,
   buzz:{open:host.buzzOpen, locked:host.buzzLocked, order:host.order.slice()},
   final:final,
-  status:host.status
+  status:host.status,
+  course:st&&st.course||null,
+  courseLabel:(st&&st.course&&window.IGQLevels)?IGQLevels.label(st.course):null
  };
 }
 
