@@ -249,6 +249,7 @@ html,body{height:100%}
   <div class="sub">Projected game · students call out answers, you click</div>
   <p class="show-link-row" style="margin:0 auto 14px;width:min(620px,100%);display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
     <button type="button" class="btn" id="showStuLink">Show students the link</button>
+    <button type="button" class="btn ghost" id="musicBtnSetup">Play Jeopardy music</button>
   </p>
   <div class="card">
     <div class="field"><label for="boardSel">Choose a board</label><select id="boardSel"></select></div>
@@ -270,6 +271,9 @@ html,body{height:100%}
     <div class="field"><label for="stealPct">A steal is worth</label>
       <select id="stealPct"><option value="half" selected>Half the points</option><option value="full">Full points</option></select></div>
     <div class="chk"><input type="checkbox" id="penalty"><label for="penalty">Wrong answers lose points (off = a wrong answer is just 0)</label></div>
+    <div class="field"><label for="musicUrl">YouTube link for the Jeopardy music</label>
+      <input id="musicUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=...">
+      <div class="hint">Opens in a new tab so the game keeps running. Change this if the school blocks the default video.</div></div>
     <div class="how">
       <b>How to play</b>
       <ol>
@@ -329,6 +333,7 @@ html,body{height:100%}
     <div style="display:flex;align-items:baseline;flex-wrap:wrap"><h2>Il Gran Quiz Squadre</h2><span class="course-tag" id="courseTag" hidden></span><span class="bn" id="boardName"></span></div>
     <div class="acts">
       <button class="btn small ghost" id="soundBtn">Sound: on</button>
+      <button type="button" class="btn small ghost" id="musicBtn">Play Jeopardy music</button>
       <button class="btn small ghost" id="tBtn">Teacher</button>
       <button class="btn small" id="finalBtn">Finish game</button>
       <button class="btn small ghost" id="editBtn" style="display:none">Edit clues</button>
@@ -365,6 +370,7 @@ html,body{height:100%}
   </div>
   <div class="cfoot">
     <button class="btn ghost" id="cancelClue" style="display:none">Skip tile (0 points)</button>
+    <button type="button" class="btn small ghost" id="musicBtnClue">Play Jeopardy music</button>
     <button class="btn small ghost" id="tBtn2">Teacher</button>
     <button class="btn" id="doneClue" style="display:none">Back to board</button>
   </div>
@@ -1301,6 +1307,47 @@ if(window.IGQLive&&IGQLive.wanted()){
   requestHelp:function(kind){requestHelp(kind);}
  });
 }
+
+
+var IGQ_MUSIC_DEFAULT='https://www.youtube.com/watch?v=YotNhHf364s';
+var IGQ_MUSIC_KEY='igq_music_url';
+function isYoutubeUrl(v){
+ try{
+  var u=new URL(v),h=u.hostname.replace(/^www\./,'');
+  return h==='youtube.com'||h==='m.youtube.com'||h==='youtu.be'||h==='music.youtube.com'||h==='youtube-nocookie.com';
+ }catch(e){return false;}
+}
+function loadMusicUrl(){
+ var v='';
+ try{v=localStorage.getItem(IGQ_MUSIC_KEY)||'';}catch(e){}
+ if(!isYoutubeUrl(v)) v=IGQ_MUSIC_DEFAULT;
+ var inp=document.getElementById('musicUrl');
+ if(inp) inp.value=v;
+ return v;
+}
+function saveMusicUrl(){
+ var inp=document.getElementById('musicUrl');
+ if(!inp)return loadMusicUrl();
+ var v=(inp.value||'').trim();
+ if(!v){v=IGQ_MUSIC_DEFAULT;inp.value=v;}
+ if(!isYoutubeUrl(v)) return loadMusicUrl();
+ try{localStorage.setItem(IGQ_MUSIC_KEY,v);}catch(e){}
+ return v;
+}
+function openJeopardyMusic(){
+ var u=saveMusicUrl();
+ var a=document.createElement('a');
+ a.href=u;a.target='_blank';a.rel='noopener noreferrer';
+ a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+}
+window.IGQMusic={open:openJeopardyMusic,defaultUrl:IGQ_MUSIC_DEFAULT,getUrl:saveMusicUrl};
+loadMusicUrl();
+var mu=document.getElementById('musicUrl');
+if(mu){mu.addEventListener('change',saveMusicUrl);mu.addEventListener('blur',saveMusicUrl);}
+['musicBtnSetup','musicBtn','musicBtnClue'].forEach(function(id){
+ var b=document.getElementById(id);
+ if(b) b.addEventListener('click',function(e){e.preventDefault();openJeopardyMusic();});
+});
 
 if(window.IGQLink){
  var sl=document.getElementById('showStuLink');

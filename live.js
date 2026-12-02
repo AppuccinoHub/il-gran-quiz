@@ -533,6 +533,7 @@ function injectChrome(){
    '<div class="live-code" id="liveCode">—————</div>'+
    '<div class="live-status" id="liveStatus">Starting the room…</div>'+
    '<p class="live-help">Scan the QR code, or type the page and the 5-letter code. Nickname + team, then buzz. This board stays on your screen.</p>'+
+   '<div class="live-acts" style="margin-top:10px"><button type="button" class="btn" id="musicBtnLive">Play Jeopardy music</button></div>'+
    '</div>';
   setup.insertBefore(box,card);
   var sub=document.querySelector('#setup .sub');
@@ -548,7 +549,7 @@ function injectChrome(){
    '<div class="lb-go">Go to: <span id="livePlayUrlBoard"></span></div>'+
    '<div class="lb-row"><span class="lb-kicker">Code</span> <span class="lb-code" id="liveCodeBoard">—————</span></div>'+
    '<div class="lb-status" id="liveStatusBoard"></div></div>'+
-   '<div class="lb-acts"><button type="button" class="btn small ghost" id="livePlayersBtn">Players</button></div>';
+   '<div class="lb-acts"><button type="button" class="btn small ghost" id="musicBtnBar">Play Jeopardy music</button><button type="button" class="btn small ghost" id="livePlayersBtn">Players</button></div>';
   var top=board.querySelector('.top');
   if(top)board.insertBefore(bar,top.nextSibling);else board.insertBefore(bar,board.firstChild);
  }
@@ -579,6 +580,7 @@ function injectChrome(){
    if(t.id==='livePlayersDlg'&&e.target!==t)return;
    if(t.id==='livePlayersClose'||t.id==='livePlayersDlg')document.getElementById('livePlayersDlg').classList.remove('on');
   }
+  else if(t.id==='musicBtnLive'||t.id==='musicBtnBar'){if(window.IGQMusic&&IGQMusic.open)IGQMusic.open();}
   else if(t.getAttribute&&t.getAttribute('data-kick'))kick(t.getAttribute('data-kick'));
  });
 }

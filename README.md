@@ -30,6 +30,7 @@ Created by Assunta Scotto, December 1, 2026. © 2026 Assunta Scotto. All rights 
 5. On the setup screen, tap the level for this class (Level 1, 2, 3, 4, or AP). Leave **Spiral review** selected so the board is mostly that level, with a little review from earlier levels. Each clue has a small level badge (L1, L2, …). Then start the game and click tiles. When a clue is on the screen, students tap **BUZZ**. The first buzz is locked in, and later buzzes show in order. You click Correct or Not correct, same as always.
 6. You can lock or reopen buzzers, and remove a student from the room. If someone refreshes, they rejoin with the same nickname.
 7. For the bonus round, students can send a wager and an optional typed answer from their device; you still mark the points.
+8. **Play Jeopardy music** (on the setup screen, the board header, and the clue screen) opens the Think! music in a new tab so the game keeps running. You can change the YouTube link in setup if the school blocks the default video.
 
 
 
