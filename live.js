@@ -40,6 +40,9 @@ function playUrl(code){
 function displayPlayUrl(){
  return playUrl().replace(/^https?:\/\//,'').replace(/\/$/,'');
 }
+function displayPlayUrlSoft(){
+ return displayPlayUrl().replace(/\//g,'/\u200b');
+}
 function joinUrl(code){
  /* QR and deep links use the short student page; join.html?c= still works. */
  try{return playUrl(code);}catch(e){return 'play/?c='+encodeURIComponent(code||'');}
@@ -482,7 +485,7 @@ function paintHost(){
 
  ['liveCode','liveCodeBoard'].forEach(function(id){var n=document.getElementById(id);if(n)n.textContent=code;});
  ['liveStatus','liveStatusBoard'].forEach(function(id){var n=document.getElementById(id);if(n)n.textContent=status;});
- var shown=displayPlayUrl();
+ var shown=displayPlayUrlSoft();
  var lu=document.getElementById('liveJoinUrl');if(lu)lu.textContent=shown;
  var bu=document.getElementById('livePlayUrlBoard');if(bu)bu.textContent=shown;
  var qr1=document.getElementById('liveQR');if(qr1&&host.code&&qr1.getAttribute('data-code')!==host.code){qr1.setAttribute('data-code',host.code);qrFill(qr1,url,220);}
@@ -735,6 +738,7 @@ g.IGQLive={
   joinUrl:joinUrl,
   playUrl:playUrl,
   displayPlayUrl:displayPlayUrl,
+  displayPlayUrlSoft:displayPlayUrlSoft,
   MAX_PLAYERS:MAX_PLAYERS
 };
 })(typeof window!=='undefined'?window:globalThis);

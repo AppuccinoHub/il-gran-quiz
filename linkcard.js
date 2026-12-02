@@ -42,7 +42,7 @@
    '.igq-poster{display:none;position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 50% -10%,#1a3bb0 0,#0e2468 38%,#050e30 80%);color:#f4f7ff;padding:18px 24px 28px;overflow:auto;text-align:center}'+
    '.igq-poster.on{display:flex;flex-direction:column;align-items:center;justify-content:center}'+
    '.igq-poster-kicker{font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffe38a;font-size:clamp(16px,2.2vw,26px);margin-bottom:8px}'+
-   '.igq-poster-url{font-family:Oswald,Arial Narrow,Impact,sans-serif;font-size:clamp(32px,6.2vw,84px);color:#f6c744;text-shadow:0 4px 0 #8a6200,0 10px 24px rgba(0,0,0,.45);line-height:1.05;word-break:break-word;max-width:96vw;margin:0 0 18px}'+
+   '.igq-poster-url{font-family:Oswald,Arial Narrow,Impact,sans-serif;font-size:clamp(32px,6.2vw,84px);color:#f6c744;text-shadow:0 4px 0 #8a6200,0 10px 24px rgba(0,0,0,.45);line-height:1.05;overflow-wrap:break-word;word-break:normal;max-width:96vw;margin:0 0 18px}'+
    '.igq-poster-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;max-width:1100px}'+
    '.igq-poster-qr{width:min(240px,40vw);height:min(240px,40vw);background:#fff;padding:10px;border-radius:12px}'+
    '.igq-poster-qr img,.igq-poster-qr canvas{display:block;width:100%;height:100%}'+
@@ -92,7 +92,7 @@
    document.getElementById('igqPosterCopy').addEventListener('click',function(){copyText(url,this);});
    document.addEventListener('keydown',function(e){if(e.key==='Escape')dlg.classList.remove('on');});
   }
-  document.getElementById('igqPosterUrl').textContent=shown;
+  document.getElementById('igqPosterUrl').textContent=shown.replace(/\//g,'/\u200b');
   document.getElementById('igqPosterCopy').onclick=function(){copyText(url,this);};
   qrFill(document.getElementById('igqPosterQR'),url,220);
   dlg.classList.add('on');
