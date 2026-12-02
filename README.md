@@ -12,7 +12,7 @@ Students type that page, then either enter the 5-letter class code or tap **Prac
 A shorter custom domain (for example ilgranquiz.com) would need you to buy and connect it. Free subdomain services also need a new account. This `/play` address is the shortest option that uses only the existing GitHub Pages site, with no new sign-ups.
 
 - `index.html` — teacher start page
-- `play/` — student landing page (short link). `play.html` redirects here.
+- `play/` — student landing page (short link). The address works with or without a trailing slash.
 - `teacher.html` — projected game. Students call out answers, the teacher clicks. The game checks answers, runs steals, keeps score. This mode is unchanged if you open it without `?live=1`.
 - `student.html` — student version for solo play on a laptop, with a timer and a score code to turn in. Still works; students can also reach it from `/play`.
 - `teacher.html?live=1` — live class play. A room code, the short student URL, and a QR appear on the teacher screen. Students join at `play` (or `join.html`).
