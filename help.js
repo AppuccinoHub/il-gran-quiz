@@ -268,7 +268,8 @@
   if(/^\S+\s+\S+/.test(a) && a.split(/\s+/).length>=2) out=out.concat(sentenceTraps(q,a));
   // Vocab/meaning questions get same-topic distractors. Grammar items should not fall back to random nouns like "la pizza".
   var vocab=/che cosa significa|come si dice|what does|in inglese|in italiano|vocabol/i.test(q);
-  if(vocab && out.length<3) out=out.concat(meaningTraps(q,a));
+  // Don't pad a full-sentence answer with random vocab like «la scuola» or «la pizza».
+  if(vocab && out.length<3 && a.trim().split(/\s+/).length<=3) out=out.concat(meaningTraps(q,a));
   // close lookalikes: swap a common ending
   if(/o$/.test(a) && a.length>3) out.push(a.replace(/o$/,'a'), a.replace(/o$/,'i'));
   if(/a$/.test(a) && a.length>3) out.push(a.replace(/a$/,'o'), a.replace(/a$/,'e'));

@@ -100,6 +100,44 @@
   };
  }
 
+
+ function bandOf(c){
+  var d=parseInt(c && c.diff,10); if(!d||d<1)d=2; if(d>5)d=5; return d;
+ }
+ function pickClimb(bag, playLv, still){
+  // One clue per difficulty band when possible, so 100→500 actually climbs.
+  var bands={1:[],2:[],3:[],4:[],5:[]};
+  (bag||[]).forEach(function(c){ bands[bandOf(c)].push(c); });
+  [1,2,3,4,5].forEach(function(d){ bands[d]=shuffle(bands[d]); });
+  function takePref(list, used){
+   var i,c;
+   if(still.cur>0){
+    for(i=0;i<list.length;i++){ c=list[i]; if(!used[c.id] && c.lv===playLv){ still.cur--; return c; } }
+   }
+   if(still.old>0){
+    for(i=0;i<list.length;i++){ c=list[i]; if(!used[c.id] && c.lv!==playLv){ still.old--; return c; } }
+   }
+   for(i=0;i<list.length;i++){ c=list[i]; if(!used[c.id]) return c; }
+   return null;
+  }
+  var chosen=[], used={};
+  [1,2,3,4,5].forEach(function(d){
+   if(chosen.length>=5)return;
+   var c=takePref(bands[d], used);
+   if(c){ chosen.push(c); used[c.id]=1; }
+  });
+  if(chosen.length<5){
+   var rest=bag.filter(function(c){ return !used[c.id]; }).sort(function(a,b){ return bandOf(a)-bandOf(b); });
+   rest.forEach(function(c0){
+    if(chosen.length>=5)return;
+    var c=takePref([c0], used);
+    if(c){ chosen.push(c); used[c.id]=1; }
+   });
+  }
+  chosen.sort(function(a,b){ return bandOf(a)-bandOf(b); });
+  return chosen.slice(0,5);
+ }
+
  function build(playLv){
   playLv=String(playLv||'2');
   if(ORDER.indexOf(playLv)<0)playLv='2';
@@ -174,34 +212,9 @@
   }
   var cats=catNames.map(function(name){
    var bag=(bags[name]||[]).slice();
-   var inMix=bag.filter(function(c){ return used[c.id]; });
-   var chosen=[];
-   // Keep mix items first, current-level first while we still owe current tiles
-   inMix.forEach(function(c){
-    if(chosen.length>=5)return;
-    if(c.lv===playLv){
-     if(stillNeedCur>0){ chosen.push(c); stillNeedCur--; }
-     else if(chosen.length<5){ chosen.push(c); }
-    }
-   });
-   inMix.forEach(function(c){
-    if(chosen.length>=5)return;
-    if(c.lv!==playLv && stillNeedOld>0 && !chosen.some(function(x){return x.id===c.id;})){ chosen.push(c); stillNeedOld--; }
-   });
-   // Top up from this category to satisfy remaining quotas
-   if(chosen.length<5 && stillNeedCur>0){
-    var add=takeFrom(bag,'cur', Math.min(5-chosen.length, stillNeedCur), chosen);
-    chosen=chosen.concat(add); stillNeedCur-=add.length;
-   }
-   if(chosen.length<5 && stillNeedOld>0){
-    var add2=takeFrom(bag,'old', Math.min(5-chosen.length, stillNeedOld), chosen);
-    chosen=chosen.concat(add2); stillNeedOld-=add2.length;
-   }
-   if(chosen.length<5){
-    bag.forEach(function(c){ if(chosen.length<5 && !chosen.some(function(x){return x.id===c.id;})) chosen.push(c); });
-   }
-   chosen=chosen.slice(0,5);
-   chosen.sort(function(a,b){ return (a.diff||2)-(b.diff||2); });
+   var still={ cur:stillNeedCur, old:stillNeedOld };
+   var chosen=pickClimb(bag, playLv, still);
+   stillNeedCur=still.cur; stillNeedOld=still.old;
    while(chosen.length<5){
     var fill=pool.filter(function(c){ return !chosen.some(function(x){return x.id===c.id;}); })[0];
     if(!fill)break;
