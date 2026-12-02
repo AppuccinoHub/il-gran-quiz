@@ -25,8 +25,24 @@ function cleanName(x){return String(x==null?'':x).replace(/[<>&"\u0000-\u001f]/g
 function makeCode(){var s='';for(var i=0;i<5;i++)s+=LETTERS.charAt(Math.floor(Math.random()*LETTERS.length));return s;}
 function cleanCode(x){return String(x||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,5);}
 function now(){return Date.now();}
+function siteRoot(){
+ var path=g.location.pathname||'/';
+ if(/\/play\/?$/i.test(path)) path=path.replace(/\/play\/?$/,'/');
+ else path=path.replace(/\/[^/]+\.html$/,'/');
+ if(path.slice(-1)!=='/') path+='/';
+ return g.location.origin+path;
+}
+function playUrl(code){
+ var u=siteRoot()+'play/';
+ if(code) u+='?c='+encodeURIComponent(String(code).toUpperCase());
+ return u;
+}
+function displayPlayUrl(){
+ return playUrl().replace(/^https?:\/\//,'').replace(/\/$/,'');
+}
 function joinUrl(code){
- try{return new URL('join.html?c='+encodeURIComponent(code), g.location.href).href;}catch(e){return 'join.html?c='+encodeURIComponent(code);}
+ /* QR and deep links use the short student page; join.html?c= still works. */
+ try{return playUrl(code);}catch(e){return 'play/?c='+encodeURIComponent(code||'');}
 }
 
 
@@ -466,9 +482,11 @@ function paintHost(){
 
  ['liveCode','liveCodeBoard'].forEach(function(id){var n=document.getElementById(id);if(n)n.textContent=code;});
  ['liveStatus','liveStatusBoard'].forEach(function(id){var n=document.getElementById(id);if(n)n.textContent=status;});
- var lu=document.getElementById('liveJoinUrl');if(lu)lu.textContent=url.replace(/^https?:\/\//,'').replace('?','\u200b?');
- var qr1=document.getElementById('liveQR');if(qr1&&host.code&&qr1.getAttribute('data-code')!==host.code){qr1.setAttribute('data-code',host.code);qrFill(qr1,url,180);}
- var qr2=document.getElementById('liveQRBoard');if(qr2&&host.code&&qr2.getAttribute('data-code')!==host.code){qr2.setAttribute('data-code',host.code);qrFill(qr2,url,108);}
+ var shown=displayPlayUrl();
+ var lu=document.getElementById('liveJoinUrl');if(lu)lu.textContent=shown;
+ var bu=document.getElementById('livePlayUrlBoard');if(bu)bu.textContent=shown;
+ var qr1=document.getElementById('liveQR');if(qr1&&host.code&&qr1.getAttribute('data-code')!==host.code){qr1.setAttribute('data-code',host.code);qrFill(qr1,url,220);}
+ var qr2=document.getElementById('liveQRBoard');if(qr2&&host.code&&qr2.getAttribute('data-code')!==host.code){qr2.setAttribute('data-code',host.code);qrFill(qr2,url,96);}
 
  var dock=document.getElementById('buzzDock');
  if(dock){
@@ -506,11 +524,12 @@ function injectChrome(){
   var box=el('div');box.id='liveSetupBox';box.className='live-box';
   box.innerHTML='<div id="liveQR" class="live-qr" aria-label="QR code for students"></div>'+
    '<div class="live-main">'+
-   '<div class="live-kicker">Students join with this code</div>'+
-   '<div class="live-code" id="liveCode">—————</div>'+
+   '<div class="live-kicker">Go to this page on your Chromebook</div>'+
    '<div class="live-url" id="liveJoinUrl"></div>'+
+   '<div class="live-kicker live-kicker-code">Then type this code</div>'+
+   '<div class="live-code" id="liveCode">—————</div>'+
    '<div class="live-status" id="liveStatus">Starting the room…</div>'+
-   '<p class="live-help">Scan the QR code or type the code on the join page. Nickname + team, then buzz. This board stays on your screen.</p>'+
+   '<p class="live-help">Scan the QR code, or type the page and the 5-letter code. Nickname + team, then buzz. This board stays on your screen.</p>'+
    '</div>';
   setup.insertBefore(box,card);
   var sub=document.querySelector('#setup .sub');
@@ -522,7 +541,10 @@ function injectChrome(){
  if(board){
   var bar=el('div');bar.id='liveBar';bar.className='live-bar';
   bar.innerHTML='<div class="lb-qr" id="liveQRBoard"></div>'+
-   '<div class="lb-main"><div class="lb-kicker">Room code</div><div class="lb-code" id="liveCodeBoard">—————</div><div class="lb-status" id="liveStatusBoard"></div></div>'+
+   '<div class="lb-main">'+
+   '<div class="lb-go">Go to: <span id="livePlayUrlBoard"></span></div>'+
+   '<div class="lb-row"><span class="lb-kicker">Code</span> <span class="lb-code" id="liveCodeBoard">—————</span></div>'+
+   '<div class="lb-status" id="liveStatusBoard"></div></div>'+
    '<div class="lb-acts"><button type="button" class="btn small ghost" id="livePlayersBtn">Players</button></div>';
   var top=board.querySelector('.top');
   if(top)board.insertBefore(bar,top.nextSibling);else board.insertBefore(bar,board.firstChild);
@@ -711,6 +733,8 @@ g.IGQLive={
   cleanCode:cleanCode,
   cleanName:cleanName,
   joinUrl:joinUrl,
+  playUrl:playUrl,
+  displayPlayUrl:displayPlayUrl,
   MAX_PLAYERS:MAX_PLAYERS
 };
 })(typeof window!=='undefined'?window:globalThis);

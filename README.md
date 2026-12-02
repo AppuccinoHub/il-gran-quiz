@@ -4,11 +4,19 @@ Jeopardy-style review game for Italian Levels 1–4 and AP. Hosted on GitHub Pag
 
 **Play here:** https://appuccinohub.github.io/il-gran-quiz/
 
-- `index.html` — start page
+**Student link (put this on the board or in Google Classroom):**  
+https://appuccinohub.github.io/il-gran-quiz/play
+
+Students type that page, then either enter the 5-letter class code or tap **Practice on my own**. On a live-room screen, the same address is shown in large type next to the code and QR. Use **Show students the link** on the teacher start page to project a full-screen card (big URL, QR, and a copy button).
+
+A shorter custom domain (for example ilgranquiz.com) would need you to buy and connect it. Free subdomain services also need a new account. This `/play` address is the shortest option that uses only the existing GitHub Pages site, with no new sign-ups.
+
+- `index.html` — teacher start page
+- `play/` — student landing page (short link). `play.html` redirects here.
 - `teacher.html` — projected game. Students call out answers, the teacher clicks. The game checks answers, runs steals, keeps score. This mode is unchanged if you open it without `?live=1`.
-- `student.html` — student version for solo play on a laptop, with a timer and a score code to turn in.
-- `teacher.html?live=1` — live class play. A room code and QR appear on the teacher screen. Students join at `join.html`.
-- `join.html` — student join + buzz page (Chromebook or phone).
+- `student.html` — student version for solo play on a laptop, with a timer and a score code to turn in. Still works; students can also reach it from `/play`.
+- `teacher.html?live=1` — live class play. A room code, the short student URL, and a QR appear on the teacher screen. Students join at `play` (or `join.html`).
+- `join.html` — student join + buzz page (Chromebook, laptop, or phone). Still works with `?c=CODE`.
 - `live-beta/` — an older unfinished Firebase experiment, not used.
 
 Created by Assunta Scotto, December 1, 2026. © 2026 Assunta Scotto. All rights reserved.
@@ -17,7 +25,7 @@ Created by Assunta Scotto, December 1, 2026. © 2026 Assunta Scotto. All rights 
 
 1. On the projector computer, open the site and click **Teacher: start a live room**.
 2. A 5-letter room code and a QR code appear while you set up teams. Leave this tab open.
-3. Students on their Chromebook or phone scan the QR code, or go to the join page and type the code.
+3. Students on their Chromebook or laptop go to **appuccinohub.github.io/il-gran-quiz/play** (or scan the QR code) and type the 5-letter code.
 4. Each student types a nickname (first name or a made-up name, not a last name) and picks a team.
 5. On the setup screen, tap the level for this class (Level 1, 2, 3, 4, or AP). Leave **Spiral review** selected so the board is mostly that level, with a little review from earlier levels. Each clue has a small level badge (L1, L2, …). Then start the game and click tiles. When a clue is on the screen, students tap **BUZZ**. The first buzz is locked in, and later buzzes show in order. You click Correct or Not correct, same as always.
 6. You can lock or reopen buzzers, and remove a student from the room. If someone refreshes, they rejoin with the same nickname.

@@ -31,9 +31,11 @@ h1{font-family:'Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;ma
 .btn{display:inline-block;text-decoration:none;text-align:center;background:linear-gradient(#ffdf7a,var(--gold));color:#2a1f00;border:0;border-radius:12px;padding:14px 22px;font-weight:800;font-size:18px;box-shadow:0 4px 0 #b88a12,0 8px 18px rgba(0,0,0,.25);font-family:inherit;cursor:pointer;margin-top:auto}
 .btn:hover{filter:brightness(1.08)}
 .btn.ghost{background:rgba(255,255,255,.05);color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-size:15px;padding:9px 16px;margin-top:0}
-.linkbox{margin-top:22px;background:rgba(246,199,68,.1);border:2px solid var(--gold);border-radius:18px;padding:16px 18px}
-.linkbox .l{color:var(--mute);font-weight:800}
-.linkbox .u{font-family:'Oswald',sans-serif;font-size:clamp(24px,4.4vw,48px);color:var(--gold);word-break:break-all;margin:6px 0;line-height:1.15}
+.linkbox{margin-top:22px;background:rgba(246,199,68,.12);border:3px solid var(--gold);border-radius:18px;padding:18px 20px}
+.linkbox .l{color:var(--mute);font-weight:800;font-size:18px}
+.linkbox .u{font-family:'Oswald',sans-serif;font-size:clamp(28px,5vw,58px);color:var(--gold);overflow-wrap:anywhere;word-break:break-word;margin:6px 0 12px;line-height:1.1;text-shadow:0 3px 0 #8a6200}
+.linkbox .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+@media(max-height:700px){h1{font-size:clamp(40px,9vh,80px)}.wrap{padding:12px 16px 24px}.two{gap:12px}}
 .stamp{margin-top:26px;font-size:12px;color:#6f84cc}
 @media(max-width:980px){.two{grid-template-columns:1fr}}
 </style>
@@ -56,26 +58,33 @@ h1{font-family:'Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;ma
     </div>
     <div class="card">
       <h2>Student version</h2>
-      <p>For students on their own computers. They type their name, pick a level and a board, and play with a timer on every clue. At the end they copy a score code to turn in.</p>
-      <a class="btn" href="student.html" id="goStudent">Open the student version</a>
+      <p>Students should use the short link below (also at <b>play</b>). They can join a live class game with a room code, or practice on their own. The old student.html link still works.</p>
+      <a class="btn" href="play/" id="goStudent">Open the student page</a>
     </div>
   </div>
   <div class="linkbox">
-    <div class="l">Put this link on the screen for students</div>
+    <div class="l">Students go to this page (Chromebook or laptop)</div>
     <div class="u" id="stuUrl"></div>
-    <button class="btn ghost" id="copyUrl">Copy link</button>
+    <div class="acts">
+      <button class="btn" id="showStuLink">Show students the link</button>
+      <button class="btn ghost" id="copyUrl">Copy link</button>
+    </div>
   </div>
   <div class="stamp">Il Gran Quiz · created by Assunta Scotto · December 1, 2026</div>
 </div>
+<script src="vendor/qrcode.min.js"></script>
+<script src="linkcard.js"></script>
 <script>
 (function(){
- var u;try{u=new URL('student.html',location.href);u.search='';u.hash='';u=u.href;}catch(e){u='student.html';}
- document.getElementById('stuUrl').textContent=u.replace(/^https?:\/\//,'');
+ var u=(window.IGQLink&&IGQLink.playUrl())||(function(){try{return new URL('play/',location.href).href;}catch(e){return 'play/';}})();
+ document.getElementById('stuUrl').textContent=(window.IGQLink&&IGQLink.displayPlayUrl())||u.replace(/^https?:\/\//,'').replace(/\/$/,'');
  document.getElementById('copyUrl').addEventListener('click',function(){
-  var b=this,ok=false;
-  try{navigator.clipboard.writeText(u).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy link';},1500);});ok=true;}catch(e){}
-  if(!ok){b.textContent='Select the link above and copy it';}
+  if(window.IGQLink){IGQLink.copy(u,this);return;}
+  var b=this;
+  try{navigator.clipboard.writeText(u).then(function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy link';},1500);});}catch(e){b.textContent='Select the link above and copy it';}
  });
+ var sl=document.getElementById('showStuLink');
+ if(sl) sl.addEventListener('click',function(){if(window.IGQLink)IGQLink.showPoster();});
  if(window.console&&console.info)console.info('Il Gran Quiz · original work by Assunta Scotto · December 1, 2026');
 })();
 </script>

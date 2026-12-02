@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!--
+  IL GRAN QUIZ — student start page (short link)
+  Original work created by Assunta Scotto, December 1, 2026.
+  © 2026 Assunta Scotto. All rights reserved.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Assunta Scotto">
+<title>Il Gran Quiz · Students</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#050e30;--navy2:#0e2468;--gold:#f6c744;--gold2:#ffe38a;--green:#0aa355;--red:#d7313d;--ink:#f4f7ff;--mute:#a9bbee;--line:#3a56b5}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% -10%,#1a3bb0 0,var(--navy2) 38%,var(--navy) 80%);color:var(--ink);font-family:'Nunito',system-ui,sans-serif}
+body{min-height:100%;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+.tri{height:8px;flex:none;background:linear-gradient(90deg,var(--green) 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
+.wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 24px 24px;width:100%;max-width:1100px;margin:0 auto;text-align:center}
+h1{font-family:'Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;margin:0;font-size:clamp(48px,8vw,96px);color:var(--gold);text-shadow:0 5px 0 #8a6200,0 14px 34px rgba(0,0,0,.55);line-height:1}
+.sub{color:var(--mute);font-weight:800;font-size:clamp(16px,2vw,22px);margin:8px 0 22px}
+.panel{width:100%;background:rgba(255,255,255,.06);border:1.5px solid #2c4296;border-radius:20px;padding:22px 24px;text-align:left}
+label{display:block;font-weight:800;color:var(--gold2);font-size:clamp(16px,2vw,22px);margin:0 0 10px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+#codeIn{flex:1 1 220px;min-width:180px;font-family:'Oswald',sans-serif;font-size:clamp(36px,6vw,64px);letter-spacing:.18em;text-transform:uppercase;text-align:center;border-radius:14px;border:2px solid var(--gold);background:#091650;color:var(--gold);padding:8px 12px;height:auto;min-height:72px}
+#codeIn:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;background:linear-gradient(#ffdf7a,var(--gold));color:#2a1f00;border:0;border-radius:14px;padding:16px 28px;font-weight:800;font-size:clamp(18px,2.2vw,26px);box-shadow:0 4px 0 #b88a12,0 8px 18px rgba(0,0,0,.25);font-family:inherit;cursor:pointer;min-height:72px;flex:1 1 240px}
+.btn:hover{filter:brightness(1.08)}
+.btn.solo{margin-top:14px;width:100%;flex:none;background:rgba(255,255,255,.07);color:var(--ink);border:2px solid var(--gold);box-shadow:none;min-height:64px}
+.btn.ghost{background:none;color:var(--mute);border:0;box-shadow:none;min-height:0;padding:8px 12px;font-size:16px;margin-top:16px;flex:none}
+.err{color:#ffb4b9;font-weight:700;min-height:22px;margin-top:10px;text-align:center}
+.hint{color:var(--mute);font-weight:700;margin:8px 0 0;font-size:15px}
+.stamp{font-size:11px;color:#6f84cc;padding:8px;text-align:center}
+@media(max-height:700px){
+  .wrap{padding:8px 20px 12px;justify-content:flex-start}
+  h1{font-size:clamp(40px,9vh,72px)}
+  .sub{margin:4px 0 12px}
+  .panel{padding:14px 18px}
+  #codeIn,.btn{min-height:60px}
+}
+@media(max-width:640px){
+  .row{flex-direction:column}
+  #codeIn,.btn{width:100%;flex:none}
+}
+</style>
+</head>
+<body>
+<div class="tri"></div>
+<div class="wrap">
+  <h1>Il Gran Quiz</h1>
+  <div class="sub">Students start here · Chromebook or laptop</div>
+  <div class="panel">
+    <form id="joinForm">
+      <label for="codeIn">Type the room code from the board</label>
+      <div class="row">
+        <input id="codeIn" name="c" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCDE" aria-label="Room code">
+        <button type="submit" class="btn" id="joinBtn">Join my class game</button>
+      </div>
+      <div class="hint">The teacher will show a 5-letter code next to this page’s address.</div>
+      <div class="err" id="joinErr"></div>
+    </form>
+    <a class="btn solo" id="soloBtn" href="../student.html">Practice on my own</a>
+  </div>
+  <a class="btn ghost" id="teacherBtn" href="../">Teachers: start a game</a>
+</div>
+<div class="stamp">Il Gran Quiz · created by Assunta Scotto · December 1, 2026</div>
+<script src="../linkcard.js"></script>
+<script>
+(function(){
+  var path=location.pathname||'';
+  if(/\/play$/i.test(path)){ location.replace(path+'/'+location.search+location.hash); return; }
+  function root(){ return (window.IGQLink&&IGQLink.siteRoot()) || '../'; }
+  var solo=document.getElementById('soloBtn');
+  var teach=document.getElementById('teacherBtn');
+  solo.href=root()+'student.html';
+  teach.href=root();
+  var box=document.getElementById('codeIn');
+  var q=new URLSearchParams(location.search).get('c')||'';
+  if(q) box.value=q.replace(/[^a-zA-Z]/g,'').slice(0,5).toUpperCase();
+  box.addEventListener('input',function(){
+    var s=this.value.replace(/[^a-zA-Z]/g,'').slice(0,5).toUpperCase();
+    if(s!==this.value) this.value=s;
+  });
+  document.getElementById('joinForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var code=(box.value||'').replace(/[^a-zA-Z]/g,'').slice(0,5).toUpperCase();
+    var err=document.getElementById('joinErr');
+    if(code.length<4){err.textContent='Type the 5-letter code from the board.';box.focus();return;}
+    err.textContent='';
+    location.href=root()+'join.html?c='+encodeURIComponent(code);
+  });
+  if(q && q.replace(/[^a-zA-Z]/g,'').length>=4){
+    /* QR deep-link: go straight to the join form with the code filled in. */
+    location.replace(root()+'join.html?c='+encodeURIComponent(q.replace(/[^a-zA-Z]/g,'').slice(0,5).toUpperCase()));
+    return;
+  }
+  box.focus();
+})();
+</script>
+</body>
+</html>
