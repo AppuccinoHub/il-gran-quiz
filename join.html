@@ -61,6 +61,14 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
 .status-dot.off{background:#ffb4b9}
 .course{font-family:Oswald,sans-serif;color:var(--gold,#f6c744);letter-spacing:.08em;font-size:18px;margin:4px 0}
 .clue-badge{display:inline-block;margin:0 8px 8px 0;padding:3px 10px;border-radius:999px;background:rgba(246,199,68,.15);border:1px solid #f6c744;color:#ffe38a;font:800 13px Nunito,sans-serif;letter-spacing:.1em}
+
+.stu-hint{margin-top:10px;padding:10px 12px;border-radius:10px;background:#12205c;border:1px solid var(--line,#3c4c8a);color:#ffe9a8;font-size:16px;line-height:1.45;text-align:left}
+.stu-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.stu-bank .chip{padding:8px 14px;border-radius:999px;background:#091650;border:2px solid var(--gold,#f6c744);color:#fff;font-weight:800}
+.ask-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+.ask-row .btn{width:auto;font-size:15px;padding:10px 14px}
+.worth-line{margin-top:8px;text-align:center;color:var(--gold,#f6c744);font-weight:800;font-size:16px}
+#helpTools{margin-top:4px}
 </style>
 </head>
 <body>
@@ -92,6 +100,15 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
       <div class="teams" id="playTeams" style="margin:0 auto 12px;max-width:400px;text-align:left"></div>
       <div class="rank" id="rankLine"></div>
       <div class="clue" id="clueBox"><div class="wait" id="waitBox">Waiting for the next clue…</div></div>
+            <div id="helpTools" style="display:none">
+        <div class="stu-hint" id="stuHint" style="display:none"></div>
+        <div class="stu-bank" id="stuBank" style="display:none"></div>
+        <div class="worth-line" id="worthLine"></div>
+        <div class="ask-row" id="askHelp">
+          <button type="button" class="btn" id="askHint">Ask for hint (−25%)</button>
+          <button type="button" class="btn" id="askBank">Ask for word bank (−15%)</button>
+        </div>
+      </div>
       <button type="button" class="buzz" id="buzzBtn" disabled>BUZZ</button>
       <div id="finalBox" style="display:none">
         <div class="hint" id="finalHint"></div>
@@ -182,7 +199,48 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
   document.getElementById('finalMsg').textContent='Answer sent to the teacher.';
  });
 
- function render(){
+ function pctOff(p){return Math.round((p||0)*100)+'%';}
+function hideHelp(){
+  var ht=document.getElementById('helpTools');
+  if(ht)ht.style.display='none';
+}
+function paintHelp(st){
+  var ht=document.getElementById('helpTools');
+  var box=document.getElementById('stuHint');
+  var bank=document.getElementById('stuBank');
+  var worth=document.getElementById('worthLine');
+  var ask=document.getElementById('askHelp');
+  var ah=document.getElementById('askHint');
+  var ab=document.getElementById('askBank');
+  if(!ht||!st||!st.clue){hideHelp();return;}
+  ht.style.display='block';
+  var cl=st.clue;
+  if(cl.hint){box.style.display='block';box.textContent='Hint: '+cl.hint;}
+  else box.style.display='none';
+  if(cl.bank&&cl.bank.length){
+    bank.style.display='flex';
+    bank.innerHTML=cl.bank.map(function(w){
+      return '<span class="chip"></span>';
+    }).join('');
+    Array.prototype.forEach.call(bank.querySelectorAll('.chip'),function(n,i){n.textContent=cl.bank[i];});
+  }else{bank.style.display='none';bank.innerHTML='';}
+  var bits=[];
+  if(cl.hintOn&&cl.hintPct) bits.push('hint −'+pctOff(cl.hintPct));
+  if(cl.bankOn&&cl.bankPct) bits.push('word bank −'+pctOff(cl.bankPct));
+  var w=(cl.worth!=null?cl.worth:cl.value);
+  worth.textContent=(w!=null?('Worth '+w+' points'):'')+(bits.length?(' · '+bits.join(' · ')):'');
+  var can=!cl.resolved;
+  ah.textContent='Ask for hint'+(cl.hintPct?(' (−'+pctOff(cl.hintPct)+')'):' (free)');
+  ab.textContent='Ask for word bank'+(cl.bankPct?(' (−'+pctOff(cl.bankPct)+')'):' (free)');
+  ah.style.display=(can&&!cl.hintOn)?'inline-block':'none';
+  ab.style.display=(can&&!cl.bankOn)?'inline-block':'none';
+  ask.style.display=(can&&(!cl.hintOn||!cl.bankOn))?'flex':'none';
+}
+
+  document.getElementById('askHint').addEventListener('click',function(){if(window.IGQLive)IGQLive.studentHelp('hint');});
+  document.getElementById('askBank').addEventListener('click',function(){if(window.IGQLive)IGQLive.studentHelp('bank');});
+
+function render(){
   var s=L.getStudent();if(!s)return;
   if(s.kicked){
    document.getElementById('playErr').textContent=s.status||'You were removed from the room.';
@@ -208,7 +266,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
 
   if(st.view==='clue'&&st.clue){
    finalBox.style.display='none';
-   clueBox.innerHTML=(st.clue.srcLevel?'<span class="clue-badge">'+(st.clue.srcLevel==='ap'?'AP':'L'+st.clue.srcLevel)+'</span>':'')+st.clue.text+(st.clue.hint?'<div class="hint" style="margin-top:10px">Hint: '+st.clue.hint+'</div>':'');
+   clueBox.innerHTML=(st.clue.srcLevel?'<span class="clue-badge">'+(st.clue.srcLevel==='ap'?'AP':'L'+st.clue.srcLevel)+'</span>':'')+st.clue.text;
+   paintHelp(st);
    var open=st.buzz&&st.buzz.open;
    var already=myI>=0;
    buzz.disabled=!open||already||!!st.clue.resolved;
@@ -221,7 +280,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
    else if(open)rank.textContent='Buzz when you know it!';
    else if(order[0])rank.textContent=order[0].name+' buzzed first.';
    else rank.textContent='Buzzers are locked.';
-  }else if(st.view==='final-wager'||st.view==='final-clue'){
+  }else if(st.view==='final-wager'||st.view==='final-clue'){ hideHelp();
    buzz.style.display='none';
    finalBox.style.display='block';
    var max=team?Math.max(0,team.score):0;
@@ -238,12 +297,13 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
     document.getElementById('finalAnsRow').style.display='block';
     rank.textContent='Optional: type an answer for your teacher.';
    }
-  }else if(st.view==='winner'){
+  }else if(st.view==='winner'){ hideHelp();
    buzz.style.display='none';finalBox.style.display='none';
    var win=st.teams.slice().sort(function(a,b){return b.score-a.score;})[0];
    clueBox.innerHTML='<div class="wait">Game over'+(win?(' · '+win.name+' with '+win.score):'')+'</div>';
    rank.textContent='Your team: '+(team?team.score:'');
   }else{
+   hideHelp();
    buzz.style.display='';
    buzz.className='buzz';buzz.textContent='BUZZ';buzz.disabled=true;
    finalBox.style.display='none';

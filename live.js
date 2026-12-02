@@ -90,11 +90,19 @@ function snapshot(){
   else if(document.getElementById('boardscr')&&document.getElementById('boardscr').classList.contains('on')) view='board';
  }
  if(c&&view==='clue'){
+  var worth=(api.getPts?api.getPts():values()[c.r]);
+  var stt=st||state();
   clue={
    cat:b?b.cats[c.c].name:'',
    value:values()[c.r],
+   worth:worth,
    text:c.cl.q,
    hint:c.hintOn?c.cl.h:'',
+   bank:c.bankOn?(c.bankOrder&&c.bankOrder.length?c.bankOrder:[c.cl.a].concat(c.cl.w||[])):null,
+   hintOn:!!c.hintOn,
+   bankOn:!!c.bankOn,
+   hintPct:(stt&&stt.hintPct!=null)?+stt.hintPct:0.25,
+   bankPct:(stt&&stt.bankPct!=null)?+stt.bankPct:0.15,
    resolved:!!c.resolved,
    stealing:!!c.stealing,
    who:answeringLabel(),
@@ -225,6 +233,16 @@ function updateClueWho(){
  }
 }
 
+function onHelp(conn,msg){
+ var p=null;
+ host.players.forEach(function(x){if(x.conn===conn||(conn&&x.id===conn.peer)||(msg&&msg.from&&x.id===msg.from)||(msg&&msg.name&&normName(x.name)===normName(msg.name)))p=x;});
+ if(!p||p.kicked)return;
+ var c=cur();
+ if(!c||c.resolved)return;
+ var kind=(msg&&msg.kind==='bank')?'bank':'hint';
+ if(api&&api.requestHelp) api.requestHelp(kind);
+ else push();
+}
 function handleMsg(conn,msg){
  if(!msg||typeof msg!=='object')return;
  if(msg.type==='join')onJoin(conn,msg);
@@ -232,6 +250,7 @@ function handleMsg(conn,msg){
  else if(msg.type==='wager')onWager(conn,msg);
  else if(msg.type==='set-team')onSetTeam(conn,msg);
  else if(msg.type==='final-answer')onFinalAns(conn,msg);
+ else if(msg.type==='help')onHelp(conn,msg);
  else if(msg.type==='ping')send(conn,{type:'pong'});
 }
 
@@ -683,6 +702,7 @@ g.IGQLive={
   kick:kick,
   studentConnect:studentConnect,
   studentBuzz:studentBuzz,
+  studentHelp:function(kind){stuSend({type:'help',kind:kind==='bank'?'bank':'hint'});},
   studentWager:studentWager,
   studentSetTeam:function(team){stu.team=+team;stuSend({type:'set-team',team:+team});},
   studentFinal:studentFinal,

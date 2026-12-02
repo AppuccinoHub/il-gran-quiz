@@ -24,6 +24,17 @@ Created by Assunta Scotto, December 1, 2026. © 2026 Assunta Scotto. All rights 
 7. For the bonus round, students can send a wager and an optional typed answer from their device; you still mark the points.
 
 
+
+## Hints and word banks
+
+Every clue has a **Show hint** button and a **Show word bank** button. The hint is a short English help. The word bank mixes the answer with a few believable wrong options (the kind of mistakes students actually make). If a question in the bank did not already have a hint or options, the game fills them in.
+
+By default a hint takes **25%** off the tile and a word bank takes **15%**. If a team uses both, the cuts add together (a 400-point clue would be worth 240). The cost is written on the button, on the “Worth … points” line, and on the score you award. You can change both percentages in setup (free, 15%, 25%, or 50%).
+
+On Easy, the 100 and 200 tiles show the hint and word bank automatically, with no cut. On Standard, only the 100 tiles do. On Difficult, nothing is free — students type from 300 up, and help always costs the percentage you set.
+
+In a live room, you can reveal the hint or word bank from the projector. Students see the same help on their devices, and the cut applies to the team that answers. A student can also tap **Ask for hint** or **Ask for word bank** on their device.
+
 ## Choosing a level and editing questions
 
 1. Tap **Level 1**, **Level 2**, **Level 3**, **Level 4**, or **AP** at the top of the setup screen. The same choice is there for a live room, a projected game, and the solo student version.
