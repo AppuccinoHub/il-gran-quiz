@@ -41,7 +41,7 @@ function displayPlayUrl(){
  return playUrl().replace(/^https?:\/\//,'').replace(/\/$/,'');
 }
 function displayPlayUrlSoft(){
- return displayPlayUrl().replace(/\//g,'/\u200b');
+ return displayPlayUrl().replace(/-/g,'\u2011').replace(/\//g,'/\u200b');
 }
 function joinUrl(code){
  /* QR and deep links use the short student page; join.html?c= still works. */

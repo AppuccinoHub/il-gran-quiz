@@ -92,7 +92,7 @@
    document.getElementById('igqPosterCopy').addEventListener('click',function(){copyText(url,this);});
    document.addEventListener('keydown',function(e){if(e.key==='Escape')dlg.classList.remove('on');});
   }
-  document.getElementById('igqPosterUrl').textContent=shown.replace(/\//g,'/\u200b');
+  document.getElementById('igqPosterUrl').textContent=shown.replace(/-/g,'\u2011').replace(/\//g,'/\u200b');
   document.getElementById('igqPosterCopy').onclick=function(){copyText(url,this);};
   qrFill(document.getElementById('igqPosterQR'),url,220);
   dlg.classList.add('on');
