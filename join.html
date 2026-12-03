@@ -41,62 +41,50 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
 .tbtn{display:flex;align-items:center;gap:10px;background:#091650;border:2px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font-weight:800;font-size:17px;cursor:pointer;font-family:inherit;text-align:left}
 .tbtn .dot{width:16px;height:16px;border-radius:50%;background:var(--tc);flex:none}
 .tbtn[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,199,68,.28);background:rgba(246,199,68,.16)}
+
 .screen{display:none;width:100%}
 .screen.on{display:block}
-.play{text-align:center}
-.play .scoreline{font-weight:800;color:var(--gold2);margin:0 0 8px;font-size:18px}
-.play .clue{font-family:'Oswald',sans-serif;font-size:clamp(26px,7vw,44px);line-height:1.25;min-height:2.6em;margin:10px 0 18px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
-.play .wait{color:var(--mute);font-size:20px;font-weight:800;padding:20px 0}
-.buzz{width:min(78vw,340px);height:min(78vw,340px);max-width:100%;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe38a,var(--gold) 45%,#c49210);color:#2a1f00;font-family:'Oswald',sans-serif;font-size:clamp(42px,12vw,72px);letter-spacing:.06em;text-shadow:0 2px 0 rgba(255,255,255,.35);box-shadow:0 14px 0 #8a6200,0 22px 40px rgba(0,0,0,.4);cursor:pointer;margin:8px auto 14px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;user-select:none}
-.buzz:active:not(:disabled){transform:translateY(8px);box-shadow:0 6px 0 #8a6200,0 12px 24px rgba(0,0,0,.35)}
-.buzz:disabled{background:radial-gradient(circle at 35% 30%,#7a86b8,#3a4a88);color:#d5dcff;box-shadow:0 8px 0 #1a2558;cursor:default}
-.buzz.won{background:radial-gradient(circle at 35% 30%,#b7ffd2,#0aa355 50%,#05602f);color:#fff;box-shadow:0 14px 0 #05602f}
-.buzz.late{background:radial-gradient(circle at 35% 30%,#ffd0d4,#d7313d 50%,#8e1620);color:#fff;box-shadow:0 14px 0 #8e1620}
-.rank{font-weight:800;font-size:20px;min-height:28px;margin-bottom:8px}
-.you{font-weight:800}
+#playScr.on{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:1100px;margin:0 auto}
+body.playing{justify-content:flex-start}
+body.playing .wrap{flex:1;width:100%;max-width:none;padding:8px 16px 8px;justify-content:flex-start;min-height:0}
+.hud{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:rgba(0,0,0,.28);border:2px solid #2c4296;border-radius:16px;padding:8px 14px;margin:0 0 8px}
+.hud-team{font-family:'Oswald',sans-serif;font-size:clamp(22px,4vw,36px);color:var(--gold);letter-spacing:.04em;line-height:1}
+.hud-score{font-weight:800;font-size:clamp(20px,3.4vw,32px);color:#fff;margin-left:auto}
+.hud-you{font-weight:800;color:var(--gold2);font-size:clamp(14px,1.8vw,18px);width:100%;margin-top:-2px}
+.play-main{flex:none}
+.play .clue{font-family:'Oswald',sans-serif;font-size:clamp(22px,4.6vw,40px);line-height:1.25;margin:4px 0 8px;text-shadow:0 2px 0 rgba(0,0,0,.35);text-align:center}
+.play .wait{color:var(--mute);font-size:20px;font-weight:800;padding:8px 0}
+.buzz{flex:1 1 auto;width:100%;min-height:42vh;border-radius:28px;border:0;background:linear-gradient(#8893c8,#3a4a88);color:#d5dcff;font-family:'Oswald',sans-serif;font-size:clamp(36px,8vw,84px);letter-spacing:.03em;line-height:1.1;text-shadow:0 3px 0 rgba(0,0,0,.25);box-shadow:0 10px 0 #1a2558,0 18px 32px rgba(0,0,0,.35);cursor:default;margin:8px 0 4px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px 20px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.buzz.open{background:linear-gradient(#ffe38a,var(--gold) 55%,#c49210);color:#2a1f00;text-shadow:0 2px 0 rgba(255,255,255,.35);box-shadow:0 12px 0 #8a6200,0 20px 36px rgba(0,0,0,.4);cursor:pointer;animation:stuPulse 1s ease-in-out infinite}
+.buzz.open:active{transform:translateY(8px);box-shadow:0 4px 0 #8a6200,0 10px 20px rgba(0,0,0,.35)}
+.buzz.first{background:linear-gradient(#b7ffd2,#0aa355 55%,#05602f);color:#fff;box-shadow:0 12px 0 #05602f,0 20px 36px rgba(0,0,0,.35);cursor:default}
+.buzz.late{background:linear-gradient(#4a5688,#1a2458);color:#ffe38a;box-shadow:0 10px 0 #0d1433,0 16px 28px rgba(0,0,0,.35);cursor:default;font-size:clamp(28px,6vw,64px)}
+.buzz.done{background:linear-gradient(#5a6590,#2a3560);color:#d5dcff;box-shadow:0 8px 0 #1a2558;cursor:default}
+@keyframes stuPulse{0%,100%{box-shadow:0 12px 0 #8a6200,0 20px 36px rgba(0,0,0,.4)}50%{box-shadow:0 12px 0 #8a6200,0 20px 36px rgba(246,199,68,.35),0 0 0 8px rgba(246,199,68,.2)}}
 .wager{display:flex;gap:8px;margin:12px 0}
 .wager input{text-align:center;font-size:28px;font-weight:800}
 .stamp{text-align:center;font-size:11px;color:#6f84cc;padding:8px}
 .status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7dffb0;margin-right:6px}
 .status-dot.off{background:#ffb4b9}
-.course{font-family:Oswald,sans-serif;color:var(--gold,#f6c744);letter-spacing:.08em;font-size:18px;margin:4px 0}
 .clue-badge{display:inline-block;margin:0 8px 8px 0;padding:3px 10px;border-radius:999px;background:rgba(246,199,68,.15);border:1px solid #f6c744;color:#ffe38a;font:800 13px Nunito,sans-serif;letter-spacing:.1em}
-
-.stu-hint{margin-top:10px;padding:10px 12px;border-radius:10px;background:#12205c;border:1px solid var(--line,#3c4c8a);color:#ffe9a8;font-size:16px;line-height:1.45;text-align:left}
-.stu-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
-.stu-bank .chip{padding:8px 14px;border-radius:999px;background:#091650;border:2px solid var(--gold,#f6c744);color:#fff;font-weight:800}
-.ask-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
-.ask-row .btn{width:auto;font-size:15px;padding:10px 14px}
-.worth-line{margin-top:8px;text-align:center;color:var(--gold,#f6c744);font-weight:800;font-size:16px}
-#helpTools{margin-top:4px}
-
+.stu-hint{margin-top:8px;padding:10px 12px;border-radius:10px;background:#12205c;border:1px solid var(--line,#3c4c8a);color:#ffe9a8;font-size:18px;line-height:1.45;text-align:left}
+.stu-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center}
+.stu-bank .chip{padding:10px 16px;border-radius:999px;background:#091650;border:2px solid var(--gold,#f6c744);color:#fff;font-weight:800;font-size:18px}
+.ask-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;justify-content:center}
+.ask-row .btn{width:auto;font-size:16px;padding:12px 16px;min-height:48px}
+.worth-line{margin-top:6px;text-align:center;color:var(--gold,#f6c744);font-weight:800;font-size:18px}
+#helpTools{margin-top:2px}
 #joinScr{max-width:640px;margin:0 auto}
-.play-top{text-align:center;margin-bottom:8px}
-.play-body{display:block}
-.buzz{width:min(42vw,240px);height:min(42vw,240px);max-width:100%;margin:8px auto 10px}
-.ask-row .btn{font-size:16px;padding:12px 16px;min-height:48px}
-.stu-hint{font-size:18px}
-.stu-bank .chip{font-size:18px;padding:10px 16px}
-.worth-line{font-size:18px}
-@media (min-width:900px){
-  .play-body{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px 24px;align-items:center;text-align:left}
-  .play-cluecol{min-width:0}
-  .play-buzzcol{display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .play .clue{margin:6px 0 10px;font-size:clamp(26px,3.4vw,44px);min-height:0}
-  .buzz{width:min(220px,28vh);height:min(220px,28vh);margin:0}
-}
+.lobby-teams{margin:0 auto 8px;max-width:420px;text-align:left}
 @media (max-height:700px){
-  .wrap{padding:8px 16px 8px;justify-content:flex-start}
-  h1{font-size:clamp(32px,7vh,56px)}
-  .sub{margin:4px 0 10px}
-  .card{padding:14px 16px}
-  .play .clue{font-size:clamp(22px,5.5vh,40px);margin:6px 0 8px}
-  .buzz{width:min(36vw,180px);height:min(36vw,180px);font-size:clamp(32px,8vh,56px);box-shadow:0 8px 0 #8a6200,0 14px 24px rgba(0,0,0,.35);margin:4px auto}
+  body.playing .wrap{padding:4px 12px 4px}
+  .hud{padding:6px 12px;margin-bottom:4px}
+  .play .clue{font-size:clamp(18px,4.4vh,32px);margin:2px 0 4px}
+  .buzz{min-height:36vh;font-size:clamp(28px,8vh,64px);margin:4px 0;box-shadow:0 8px 0 #1a2558,0 12px 20px rgba(0,0,0,.3)}
   .stamp{padding:2px}
-  .play .scoreline,.rank{margin-bottom:4px}
 }
-@media (max-width:639px){
-  .buzz{width:min(56vw,220px);height:min(56vw,220px)}
+@media (min-width:900px){
+  .buzz{min-height:48vh;font-size:clamp(56px,8vw,96px)}
 }
 
 </style>
@@ -122,18 +110,14 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
   </section>
 
   <section class="screen" id="playScr">
-    <div class="play">
-      <div class="play-top">
-      <h1 style="font-size:clamp(28px,6vw,44px)">Il Gran Quiz</h1>
-      <div class="you" id="youLine"></div>
-      <div class="course" id="courseLine"></div>
-      <div class="scoreline" id="scoreLine"></div>
-      <div class="teams" id="playTeams" style="margin:0 auto 8px;max-width:400px;text-align:left"></div>
-      <div class="rank" id="rankLine"></div>
-      </div>
-      <div class="play-body">
-      <div class="play-cluecol">
-      <div class="clue" id="clueBox"><div class="wait" id="waitBox">Waiting for the next clue…</div></div>
+    <div class="hud" id="hud">
+      <div class="hud-team" id="hudTeam">Your team</div>
+      <div class="hud-score" id="hudScore"></div>
+      <div class="hud-you" id="hudYou"></div>
+    </div>
+    <div class="play play-main">
+      <div class="clue" id="clueBox"><div class="wait" id="waitBox">Waiting for the next question…</div></div>
+      <div class="teams lobby-teams" id="playTeams"></div>
       <div id="helpTools" style="display:none">
         <div class="stu-hint" id="stuHint" style="display:none"></div>
         <div class="stu-bank" id="stuBank" style="display:none"></div>
@@ -157,12 +141,8 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
         <div class="hint" id="finalMsg"></div>
       </div>
       <div class="err" id="playErr"></div>
-      </div>
-      <div class="play-buzzcol">
-      <button type="button" class="buzz" id="buzzBtn" disabled>BUZZ</button>
-      </div>
-      </div>
     </div>
+    <button type="button" class="buzz wait" id="buzzBtn" disabled>Wait for the question…</button>
   </section>
 </div>
 <div class="stamp">Il Gran Quiz · Assunta Scotto · Dec 1, 2026</div>
@@ -229,9 +209,20 @@ input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outl
   render();
  });
 
- document.getElementById('buzzBtn').addEventListener('click',function(){
+ function tryBuzz(){
+  var b=document.getElementById('buzzBtn');
+  if(!b||b.disabled||b.style.display==='none')return;
+  if(!b.classList.contains('open'))return;
   L.studentBuzz();
-  this.disabled=true;
+ }
+ document.getElementById('buzzBtn').addEventListener('click',tryBuzz);
+ document.addEventListener('keydown',function(e){
+  if(e.code!=='Space'&&e.key!==' ')return;
+  var tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select')return;
+  if(!document.getElementById('playScr').classList.contains('on'))return;
+  e.preventDefault();
+  tryBuzz();
  });
  document.getElementById('wagerBtn').addEventListener('click',function(){
   L.studentWager(document.getElementById('wagerIn').value);
@@ -283,46 +274,60 @@ function paintHelp(st){
   document.getElementById('askHint').addEventListener('click',function(){if(window.IGQLive)IGQLive.studentHelp('hint');});
   document.getElementById('askBank').addEventListener('click',function(){if(window.IGQLive)IGQLive.studentHelp('bank');});
 
+function setBuzz(state, label){
+  var buzz=document.getElementById('buzzBtn');
+  buzz.className='buzz '+state;
+  buzz.textContent=label;
+  buzz.disabled=state!=='open';
+  buzz.style.display='flex';
+}
 function render(){
   var s=L.getStudent();if(!s)return;
+  document.body.classList.toggle('playing', document.getElementById('playScr').classList.contains('on'));
   if(s.kicked){
    document.getElementById('playErr').textContent=s.status||'You were removed from the room.';
-   document.getElementById('buzzBtn').disabled=true;
+   setBuzz('done','You were removed');
    return;
   }
   var st=s.state;if(!st){
-   document.getElementById('youLine').textContent=(s.name||'')+' · connecting…';
+   document.getElementById('hudYou').textContent=(s.name||'')+' · connecting…';
    return;
   }
   var team=st.teams[s.team]||st.teams[0];
-  document.getElementById('youLine').innerHTML='<span class="status-dot'+(st.status==='ready'?'':' off')+'"></span>'+s.name+' · '+(team?team.name:'');
-  document.getElementById('scoreLine').textContent=team?('Team score: '+team.score):'';
-  var cln=document.getElementById('courseLine');
-  if(cln) cln.textContent=st.courseLabel||(st.course?('Level '+st.course):'');
+  document.getElementById('hudTeam').textContent=team?team.name:'Your team';
+  document.getElementById('hudScore').textContent=team?('Score: '+team.score):'';
+  document.getElementById('hudYou').innerHTML='<span class="status-dot'+(st.status==='ready'?'':' off')+'"></span>'+(s.name||'')+(st.courseLabel?(' · '+st.courseLabel):'');
   var buzz=document.getElementById('buzzBtn');
-  var rank=document.getElementById('rankLine');
   var clueBox=document.getElementById('clueBox');
   var finalBox=document.getElementById('finalBox');
   var order=st.buzz&&st.buzz.order||[];
-  var my=order.filter(function(o){return o.name&&o.name.toLowerCase()===String(s.name).toLowerCase();})[0];
-  var myI=-1;order.forEach(function(o,i){if(o.name&&o.name.toLowerCase()===String(s.name).toLowerCase())myI=i;});
+  var answering=st.buzz&&st.buzz.answering;
+  var myI=-1;
+  order.forEach(function(o,i){if(o.name&&o.name.toLowerCase()===String(s.name).toLowerCase())myI=i;});
+  var myTeamFirst=answering&&team&&answering.teamName===team.name;
+  if(myI<0&&answering&&String(s.name).toLowerCase()===String(answering.name||'').toLowerCase()) myI=0;
 
   if(st.view==='clue'&&st.clue){
    finalBox.style.display='none';
+   document.getElementById('playTeams').innerHTML='';
    clueBox.innerHTML=(st.clue.srcLevel?'<span class="clue-badge">'+(st.clue.srcLevel==='ap'?'AP':'L'+st.clue.srcLevel)+'</span>':'')+st.clue.text;
    paintHelp(st);
-   var open=st.buzz&&st.buzz.open;
-   var already=myI>=0;
-   buzz.disabled=!open||already||!!st.clue.resolved;
-   buzz.className='buzz'+(myI===0?' won':(myI>0?' late':''));
-   buzz.textContent=myI===0?'1st!':(myI>0?(myI+1):'BUZZ');
-   if(st.clue.resolved)rank.textContent=st.clue.who||'';
-   else if(myI===0)rank.textContent='You buzzed first! Wait for the teacher.';
-   else if(myI>0)rank.textContent='You are #'+(myI+1)+' · '+order[0].name+' buzzed first.';
-   else if(open&&order[0])rank.textContent=order[0].name+' buzzed first. You can still buzz for a later try.';
-   else if(open)rank.textContent='Buzz when you know it!';
-   else if(order[0])rank.textContent=order[0].name+' buzzed first.';
-   else rank.textContent='Buzzers are locked.';
+   var open=st.buzz&&(st.buzz.waiting||(st.buzz.open&&!answering));
+   var tried=st.buzz&&st.buzz.tried||[];
+   var iTried=tried.some(function(ti){return +ti===+s.team;});
+   if(st.clue.resolved){
+    setBuzz('done', answering&&answering.teamName?('Answered · '+answering.teamName):'Answered');
+   }else if(myI===0||(answering&&answering.name&&answering.name.toLowerCase()===String(s.name).toLowerCase())||(myTeamFirst&&myI===0)){
+    setBuzz('first', "You're first! Answer now");
+   }else if(answering&&answering.teamName){
+    setBuzz('late', answering.teamName+' buzzed first');
+   }else if(open && iTried){
+    setBuzz('done', 'Your team already tried');
+   }else if(open){
+    setBuzz('open', 'BUZZ!');
+   }else{
+    setBuzz('wait', 'Wait for the question…');
+   }
   }else if(st.view==='final-wager'||st.view==='final-clue'){ hideHelp();
    buzz.style.display='none';
    finalBox.style.display='block';
@@ -333,25 +338,23 @@ function render(){
     document.getElementById('finalHint').textContent='Wager from 0 to '+max+' points.';
     document.getElementById('wagerRow').style.display='flex';
     document.getElementById('finalAnsRow').style.display='none';
-    rank.textContent='Enter your team wager.';
+    document.getElementById('playTeams').innerHTML='';
    }else{
     clueBox.innerHTML=(st.final&&st.final.clue)||'';
     document.getElementById('wagerRow').style.display='none';
     document.getElementById('finalAnsRow').style.display='block';
-    rank.textContent='Optional: type an answer for your teacher.';
+    document.getElementById('playTeams').innerHTML='';
    }
   }else if(st.view==='winner'){ hideHelp();
    buzz.style.display='none';finalBox.style.display='none';
    var win=st.teams.slice().sort(function(a,b){return b.score-a.score;})[0];
    clueBox.innerHTML='<div class="wait">Game over'+(win?(' · '+win.name+' with '+win.score):'')+'</div>';
-   rank.textContent='Your team: '+(team?team.score:'');
+   document.getElementById('playTeams').innerHTML='';
   }else{
    hideHelp();
-   buzz.style.display='';
-   buzz.className='buzz';buzz.textContent='BUZZ';buzz.disabled=true;
    finalBox.style.display='none';
-   clueBox.innerHTML='<div class="wait">'+(st.view==='lobby'||!st.view?'You are in! Pick your team, then wait for the teacher to start.':'Waiting for the next clue…')+'</div>';
-   rank.textContent='';
+   setBuzz('wait', 'Wait for the question…');
+   clueBox.innerHTML='<div class="wait">'+(st.view==='lobby'||!st.view?'You are in! Pick your team, then wait for the teacher to start.':'Wait for the question…')+'</div>';
   }
   var pt=document.getElementById('playTeams');
   if(pt){
@@ -360,11 +363,12 @@ function render(){
     pt.innerHTML=st.teams.map(function(tm,i){
      return '<button type="button" class="tbtn" data-playteam="'+i+'" aria-pressed="'+(s.team===i)+'"><span class="dot" style="--tc:'+tm.color+'"></span>'+tm.name+'</button>';
     }).join('');
-   }
+  }
   }
   if(s.status==='disconnected')document.getElementById('playErr').textContent='Disconnected — trying to rejoin…';
   else if(!s.kicked)document.getElementById('playErr').textContent='';
- }
+}
+
 })();
 </script>
 </body>

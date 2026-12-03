@@ -139,7 +139,7 @@ function snapshot(){
   teams:(st?st.teams:readSetupTeams()).map(function(t,i){return{name:t.name,score:t.score||0,color:colors()[i%6]};}),
   players:host.players.filter(function(p){return !p.kicked;}).map(function(p){return{id:p.id,name:p.name,team:p.team,connected:!!p.connected};}),
   clue:clue,
-  buzz:{open:host.buzzOpen, locked:host.buzzLocked, order:host.order.slice()},
+  buzz:{open:host.buzzOpen, locked:host.buzzLocked, order:host.order.slice(), waiting:waitingForBuzz(), answering:currentBuzzer(), tried:Object.keys(host.tried).map(function(k){return +k;})},
   final:final,
   status:host.status,
   course:st&&st.course||null,
@@ -175,9 +175,10 @@ function answeringTeam(){
 }
 function answeringLabel(){
  var st=state();var ti=answeringTeam();
- if(ti==null||!st)return host.buzzOpen&&!host.buzzLocked?'Buzzers are open':'Waiting to buzz';
+ if(ti==null||!st)return host.buzzOpen?'Buzzing is open':'Waiting for a question';
  var p=host.order.filter(function(o){return o.team===ti;})[0];
- return (p?p.name+' · ':'')+(st.teams[ti]?st.teams[ti].name:'Team')+' is answering';
+ var tn=st.teams[ti]?st.teams[ti].name:'Team';
+ return tn+' is answering'+(p&&p.name?(' · '+p.name):'');
 }
 function remainingTeams(){
  var st=state();if(!st)return [];
@@ -246,10 +247,7 @@ function onBuzz(conn,msg){
 }
 
 function updateClueWho(){
- var w=document.getElementById('clueWho');
- if(w&&document.getElementById('clue')&&document.getElementById('clue').classList.contains('on')){
-  w.textContent=answeringLabel();
- }
+ paintBuzzStage();
 }
 
 function onHelp(conn,msg){
@@ -472,6 +470,98 @@ function qrFill(node,url,size){
  }catch(e){node.textContent=url;}
 }
 
+function teamNameOf(i){
+ var st=state();
+ if(st&&st.teams[i]&&st.teams[i].name)return st.teams[i].name;
+ return 'Team '+(i+1);
+}
+function currentBuzzer(){
+ var c=cur();
+ var ti=answeringTeam();
+ if(ti==null)return null;
+ var p=host.order.filter(function(o){return o.team===ti && !host.tried[o.team];})[0];
+ return {team:ti, name:p?p.name:'', teamName:teamNameOf(ti), stealing:!!(c&&c.stealing)};
+}
+function waitingForBuzz(){
+ var c=cur();
+ if(!c||c.resolved)return false;
+ return host.buzzOpen && answeringTeam()==null;
+}
+function paintBuzzStage(){
+ if(!wanted())return;
+ var clueOn=document.getElementById('clue')&&document.getElementById('clue').classList.contains('on');
+ var stage=document.getElementById('buzzStage');
+ var who=document.getElementById('clueWho');
+ var judge=document.getElementById('judge');
+ var ok=document.getElementById('okBtn');
+ var no=document.getElementById('noBtn');
+ var c=cur();
+ if(!clueOn||!c){
+  if(stage)stage.style.display='none';
+  return;
+ }
+ if(stage)stage.style.display='block';
+ var kicker=stage?stage.querySelector('.buzz-stage-kicker'):null;
+ var teamEl=stage?stage.querySelector('.buzz-stage-team'):null;
+ var subEl=stage?stage.querySelector('.buzz-stage-sub'):null;
+ var orderEl=stage?stage.querySelector('.buzz-stage-order'):null;
+ var bz=currentBuzzer();
+ var resolved=!!c.resolved;
+ var open=waitingForBuzz();
+ var cls='buzz-stage';
+ var whoText='';
+ if(resolved){
+  cls+=' done';
+  if(kicker)kicker.textContent='Answered';
+  if(teamEl)teamEl.textContent='';
+  if(subEl)subEl.textContent='';
+  whoText=answeringLabel();
+ }else if(open){
+  cls+=' open';
+  if(kicker)kicker.textContent='Buzzing is open!';
+  if(teamEl)teamEl.textContent='BUZZ';
+  if(subEl)subEl.textContent='Students press BUZZ on their screens.';
+  whoText='Buzzing is open';
+ }else if(bz){
+  cls+=' answering';
+  if(kicker)kicker.textContent=bz.stealing?'They can steal':'First to buzz';
+  if(teamEl)teamEl.textContent=bz.teamName;
+  if(subEl)subEl.textContent=(bz.name?bz.name+' ':'')+'is answering';
+  whoText=bz.teamName+' is answering';
+ }else{
+  cls+=' wait';
+  if(kicker)kicker.textContent='';
+  if(teamEl)teamEl.textContent='';
+  if(subEl)subEl.textContent='';
+  whoText='Waiting';
+ }
+ if(stage)stage.className=cls;
+ if(who)who.textContent=whoText;
+ if(orderEl){
+  var rows=[];
+  var seen={};
+  host.order.forEach(function(o){
+   if(seen[o.team]||host.tried[o.team])return;
+   seen[o.team]=1;
+   var now=(bz&&o.team===bz.team);
+   rows.push('<span class="'+(now?'now':'')+'">'+(now?'Now: ':'Next: ')+esc(teamNameOf(o.team))+'</span>');
+  });
+  orderEl.innerHTML=rows.join(' ');
+  orderEl.style.display=rows.length>1?'flex':'none';
+ }
+ if(judge){
+  var show=!!bz && !resolved;
+  judge.style.display=show?'flex':'none';
+  judge.classList.toggle('live-judge', true);
+ }
+ if(ok&&!resolved){
+  var extra='';
+  try{if(api&&api.pointsLabel){var n=api.pointsLabel();if(n)extra='  +'+n;}}catch(e){}
+  ok.textContent='Correct'+extra;
+ }
+ if(no) no.textContent='Wrong';
+}
+
 function paintHost(){
  if(!wanted())return;
  var code=host.code||'—————';
@@ -501,7 +591,8 @@ function paintHost(){
   var list=dock.querySelector('.buzz-list');
   if(list)list.innerHTML=rows||'<li class="empty">No buzzes yet</li>';
   var lab=dock.querySelector('.buzz-state');
-  if(lab)lab.textContent=host.buzzLocked?'Buzzers locked':(host.buzzOpen?'Buzzers open':'Buzzers closed');
+  if(lab)lab.textContent=waitingForBuzz()?'Buzzing is open':(currentBuzzer()?(currentBuzzer().teamName+' is answering'):(host.buzzOpen?'Buzzing is open':'Waiting for a question'));
+  paintBuzzStage();
  }
  paintFinalAnswers();
 }
@@ -556,13 +647,16 @@ function injectChrome(){
  var clue=document.getElementById('clue');
  if(clue){
   var dock=el('div');dock.id='buzzDock';dock.className='buzz-dock';
-  dock.innerHTML='<div class="buzz-head"><span class="buzz-state">Buzzers closed</span>'+
-   '<span class="buzz-acts">'+
-   '<button type="button" class="btn small" id="buzzOpenBtn">Open buzzers</button>'+
-   '<button type="button" class="btn small ghost" id="buzzLockBtn">Lock</button>'+
-   '</span></div><ol class="buzz-list"></ol>';
+  dock.innerHTML='<div class="buzz-head"><span class="buzz-state">Waiting for a question</span></div><ol class="buzz-list"></ol>';
   var foot=clue.querySelector('.cfoot');
   if(foot)clue.insertBefore(dock,foot);else clue.appendChild(dock);
+  if(!document.getElementById('buzzStage')){
+   var stage=el('div');stage.id='buzzStage';stage.className='buzz-stage';stage.style.display='none';
+   stage.innerHTML='<div class="buzz-stage-kicker"></div><div class="buzz-stage-team"></div><div class="buzz-stage-sub"></div><div class="buzz-stage-order"></div>';
+   var head=clue.querySelector('.chead');
+   if(head&&head.nextSibling)clue.insertBefore(stage,head.nextSibling);
+   else clue.insertBefore(stage,clue.firstChild);
+  }
  }
  var dlg=document.getElementById('livePlayersDlg');
  if(!dlg){
@@ -573,9 +667,7 @@ function injectChrome(){
  document.addEventListener('click',function(e){
   var t=e.target;
   if(!t)return;
-  if(t.id==='buzzOpenBtn')openBuzzers(false);
-  else if(t.id==='buzzLockBtn')lockBuzzers();
-  else if(t.id==='livePlayersBtn'){paintPlayerList();document.getElementById('livePlayersDlg').classList.add('on');}
+  if(t.id==='livePlayersBtn'){paintPlayerList();document.getElementById('livePlayersDlg').classList.add('on');}
   else if(t.id==='livePlayersClose'||t.id==='livePlayersDlg'){
    if(t.id==='livePlayersDlg'&&e.target!==t)return;
    if(t.id==='livePlayersClose'||t.id==='livePlayersDlg')document.getElementById('livePlayersDlg').classList.remove('on');
@@ -718,7 +810,7 @@ g.IGQLive={
   attach:attach,
   push:function(){if(wanted())push();},
   onGameStart:function(){host.order=[];host.tried={};host.buzzOpen=false;host.buzzLocked=true;/* collect wagers later */push();},
-  onOpenClue:function(){openBuzzers(true);var w=document.getElementById('clueWho');if(w)w.textContent='Buzzers are open';paintHost();},
+  onOpenClue:function(){openBuzzers(true);paintHost();paintBuzzStage();},
   onCloseClue:function(){host.buzzOpen=false;host.buzzLocked=true;host.order=[];host.tried={};push();},
   onFinal:function(){host.buzzOpen=false;host.buzzLocked=true;push();},
   answeringTeam:answeringTeam,
