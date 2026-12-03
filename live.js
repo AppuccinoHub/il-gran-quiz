@@ -116,12 +116,12 @@ function snapshot(){
    value:values()[c.r],
    worth:worth,
    text:c.cl.q,
-   hint:c.hintOn?c.cl.h:'',
+   hint:'',
    bank:c.bankOn?(c.bankOrder&&c.bankOrder.length?c.bankOrder:[c.cl.a].concat(c.cl.w||[])):null,
-   hintOn:!!c.hintOn,
+   hintOn:false,
    bankOn:!!c.bankOn,
-   hintPct:(stt&&stt.hintPct!=null)?+stt.hintPct:0.25,
-   bankPct:(stt&&stt.bankPct!=null)?+stt.bankPct:0.15,
+   hintPct:(stt&&(stt.hintPct!=null||stt.bankPct!=null))?+(stt.hintPct!=null?stt.hintPct:stt.bankPct):0.15,
+   bankPct:(stt&&(stt.hintPct!=null||stt.bankPct!=null))?+(stt.hintPct!=null?stt.hintPct:stt.bankPct):0.15,
    resolved:!!c.resolved,
    stealing:!!c.stealing,
    who:answeringLabel(),
@@ -265,7 +265,7 @@ function onHelp(conn,msg){
  if(!p||p.kicked)return;
  var c=cur();
  if(!c||c.resolved)return;
- var kind=(msg&&msg.kind==='bank')?'bank':'hint';
+ var kind='bank';
  if(api&&api.requestHelp) api.requestHelp(kind);
  else push();
 }

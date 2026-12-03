@@ -123,8 +123,7 @@ body.playing .wrap{flex:1;width:100%;max-width:none;padding:8px 16px 8px;justify
         <div class="stu-bank" id="stuBank" style="display:none"></div>
         <div class="worth-line" id="worthLine"></div>
         <div class="ask-row" id="askHelp">
-          <button type="button" class="btn" id="askHint">Ask for hint (−25%)</button>
-          <button type="button" class="btn" id="askBank">Ask for word bank (−15%)</button>
+          <button type="button" class="btn" id="askHint">Hint</button>
         </div>
       </div>
       <div id="finalBox" style="display:none">
@@ -249,8 +248,7 @@ function paintHelp(st){
   if(!ht||!st||!st.clue){hideHelp();return;}
   ht.style.display='block';
   var cl=st.clue;
-  if(cl.hint){box.style.display='block';box.textContent='Hint: '+cl.hint;}
-  else box.style.display='none';
+  if(box){box.style.display='none';box.textContent='';}
   if(cl.bank&&cl.bank.length){
     bank.style.display='flex';
     bank.innerHTML=cl.bank.map(function(w){
@@ -259,20 +257,20 @@ function paintHelp(st){
     Array.prototype.forEach.call(bank.querySelectorAll('.chip'),function(n,i){n.textContent=cl.bank[i];});
   }else{bank.style.display='none';bank.innerHTML='';}
   var bits=[];
-  if(cl.hintOn&&cl.hintPct) bits.push('hint −'+pctOff(cl.hintPct));
-  if(cl.bankOn&&cl.bankPct) bits.push('word bank −'+pctOff(cl.bankPct));
+  var hp=cl.hintPct!=null?cl.hintPct:cl.bankPct;
+  if(cl.bankOn&&hp) bits.push('hint −'+pctOff(hp));
   var w=(cl.worth!=null?cl.worth:cl.value);
   worth.textContent=(w!=null?('Worth '+w+' points'):'')+(bits.length?(' · '+bits.join(' · ')):'');
   var can=!cl.resolved;
-  ah.textContent='Ask for hint'+(cl.hintPct?(' (−'+pctOff(cl.hintPct)+')'):' (free)');
-  ab.textContent='Ask for word bank'+(cl.bankPct?(' (−'+pctOff(cl.bankPct)+')'):' (free)');
-  ah.style.display=(can&&!cl.hintOn)?'inline-block':'none';
-  ab.style.display=(can&&!cl.bankOn)?'inline-block':'none';
-  ask.style.display=(can&&(!cl.hintOn||!cl.bankOn))?'flex':'none';
+  if(ah){
+    ah.textContent='Hint'+(hp?(' (−'+pctOff(hp)+')'):' (free)');
+    ah.style.display=(can&&!cl.bankOn)?'inline-block':'none';
+  }
+  if(ab) ab.style.display='none';
+  ask.style.display=(can&&!cl.bankOn)?'flex':'none';
 }
 
-  document.getElementById('askHint').addEventListener('click',function(){if(window.IGQLive)IGQLive.studentHelp('hint');});
-  document.getElementById('askBank').addEventListener('click',function(){if(window.IGQLive)IGQLive.studentHelp('bank');});
+  document.getElementById('askHint').addEventListener('click',function(){if(window.IGQLive)IGQLive.studentHelp('bank');});
 
 function setBuzz(state, label){
   var buzz=document.getElementById('buzzBtn');

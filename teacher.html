@@ -66,12 +66,27 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 .tile.hardt .badge{color:#ffb4b9}
 .tile:hover:not(:disabled){transform:scale(1.045);filter:brightness(1.22);z-index:2}
 .tile.used{background:rgba(255,255,255,.03);border-color:transparent;cursor:default;box-shadow:none}
-#score{display:flex;gap:10px;padding:8px 14px 24px;flex-wrap:wrap;justify-content:center;background:rgba(3,8,32,.92);border-top:2px solid #243b94}
-.team{flex:1 1 140px;max-width:250px;background:rgba(255,255,255,.07);border:2px solid #2c4296;border-top:6px solid var(--tc,#2c4296);border-radius:12px;padding:6px 10px;text-align:center;position:relative;transition:transform .2s}
-.team.turn{border-color:var(--gold);border-top-color:var(--gold);background:rgba(246,199,68,.16);box-shadow:0 0 0 3px rgba(246,199,68,.28);transform:translateY(-4px)}
-.team .go{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1f00;font-weight:800;font-size:11px;padding:1px 9px;border-radius:9px;white-space:nowrap}
-.team .nm{background:none;border:0;color:var(--ink);font-weight:800;font-size:clamp(14px,1.5vw,19px);width:100%;padding:2px}
-.team .pts{font-family:'Oswald',sans-serif;font-size:clamp(24px,3.2vw,42px);color:var(--gold);line-height:1.1}
+#score,#clueScore{display:flex;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:14px 12px 22px;justify-content:center;background:rgba(3,8,32,.92);border-top:2px solid #243b94;min-width:0;width:100%;box-sizing:border-box}
+#clueScore{flex:none;border-top:0;border-bottom:2px solid #243b94;padding:12px 8px 8px;background:rgba(3,8,32,.72);margin:0 0 6px}
+.team{flex:1 1 0;min-width:0;max-width:250px;background:rgba(255,255,255,.07);border:2px solid #2c4296;border-top:6px solid var(--tc,#2c4296);border-radius:12px;padding:6px 8px;text-align:center;position:relative;transition:transform .2s,box-shadow .2s;overflow:hidden}
+.team.turn{border-color:var(--gold);border-top-color:var(--gold);background:rgba(246,199,68,.16);box-shadow:0 0 0 3px rgba(246,199,68,.28);transform:translateY(-3px);z-index:1}
+.team .go{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1f00;font-weight:800;font-size:11px;padding:1px 8px;border-radius:9px;white-space:nowrap;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis}
+.team .nm{background:none;border:0;color:var(--ink);font-weight:800;font-size:clamp(13px,1.4vw,19px);width:100%;max-width:100%;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:1.2}
+.team .pts{font-family:'Oswald',sans-serif;font-size:clamp(22px,3vw,42px);color:var(--gold);line-height:1.1;font-weight:700}
+#score.teams-5 .team,#clueScore.teams-5 .team,#score.teams-6 .team,#clueScore.teams-6 .team{max-width:none}
+#score.teams-6,#clueScore.teams-6{gap:6px;padding:12px 8px 20px}
+#clueScore.teams-6{padding:10px 6px 6px}
+#score.teams-6 .team,#clueScore.teams-6 .team{padding:4px 5px;border-radius:10px;border-top-width:5px}
+#score.teams-6 .team .nm,#clueScore.teams-6 .team .nm{font-size:clamp(11px,1.15vw,15px)}
+#score.teams-6 .team .pts,#clueScore.teams-6 .team .pts{font-size:clamp(22px,2.6vw,36px)}
+#score.teams-6 .team .go,#clueScore.teams-6 .team .go{font-size:10px;padding:0 6px}
+#score.teams-6 .live-members,#clueScore.teams-6 .live-members{margin-top:2px;min-height:0;flex-wrap:nowrap;overflow:hidden}
+#score.teams-6 .live-chip,#clueScore.teams-6 .live-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;padding:0 4px 0 6px}
+@media (max-width:1280px){
+  #score.teams-5,#score.teams-6,#clueScore.teams-5,#clueScore.teams-6{gap:5px}
+  #score.teams-6 .team .pts,#clueScore.teams-6 .team .pts{font-size:clamp(20px,2.4vw,32px)}
+  #score.teams-5 .team .nm,#clueScore.teams-5 .team .nm{font-size:clamp(12px,1.2vw,16px)}
+}
 .team .pts.neg{color:#ff8a93}
 .trow{display:grid;grid-template-columns:1.2fr auto;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
 .trow .tn{font-weight:800}
@@ -251,7 +266,8 @@ html,body{height:100%}
   .course-picks .cbtn{padding:6px 6px}
   .course-picks .cbtn .cshort{font-size:18px}
   .course-blurb{font-size:13px;margin:0}
-  #score{padding:4px 14px 8px}
+  #score,#clueScore{padding:12px 10px 20px}
+  #clueScore{padding:8px 6px 6px}
   .top{padding:4px 12px}
   #clue{padding:8px 18px 10px}
   .ctext{min-height:0;padding:8px;font-size:clamp(22px,6.2vh,56px)}
@@ -276,6 +292,81 @@ html,body{height:100%}
 @media (min-width:1100px) and (min-height:801px){
   #stuSetup .card{width:min(980px,100%)}
 }
+
+
+/* --- Six-team row, no-scroll classroom view, big teacher targets --- */
+html,body{height:100%;height:100dvh;max-height:100dvh;overflow:hidden}
+.tri{position:fixed;top:0;left:0;right:0;height:8px;z-index:70}
+#boardscr.on{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;height:100dvh;max-height:100dvh;overflow:hidden;box-sizing:border-box;padding-top:8px}
+#score,#clueScore{flex-wrap:nowrap;align-items:stretch;min-width:0}
+#score{padding:14px 10px 24px}
+#clueScore{padding:8px 6px 6px;margin:0 0 4px}
+#score.teams-6{gap:5px;padding:12px 6px 24px}
+#clueScore.teams-6{gap:5px;padding:6px 4px 4px}
+#score .team,#clueScore .team{min-width:0}
+.team .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steal-flag{display:none;font-family:'Oswald',sans-serif;font-size:clamp(24px,5vh,48px);color:var(--gold);letter-spacing:.14em;text-align:center;font-weight:700;line-height:1.05;margin:0 0 4px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.steal-flag[hidden]{display:none !important}
+#clue.is-steal .steal-flag{display:block}
+#clue.is-steal .who{box-shadow:0 0 0 3px rgba(246,199,68,.45)}
+#clue{position:fixed;inset:0;height:100%;height:100dvh;max-height:100dvh;box-sizing:border-box;padding:12px 14px 22px;overflow:hidden;display:none;flex-direction:column}
+#clue.on{display:flex;overflow:hidden}
+#clueBody{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#clueDock{flex:none;background:rgba(6,15,54,.94);padding:6px 6px 8px;border-top:1px solid #2c4296;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+#clueDock #teamAward{flex:1 0 100%;width:100%;margin:2px auto 4px}
+#judge,#clueNav,.cfoot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:0}
+#clueNav{margin:0;padding:0}
+.ctext{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;margin:0 auto;width:100%;max-width:1100px;padding:6px 10px;font-size:clamp(22px,min(4.8vw,7.2vh),64px);line-height:1.2;overflow:hidden}
+.help{flex:none;align-items:center;justify-content:center;margin:0 auto 4px;width:100%;max-width:1100px;gap:8px}
+.bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.bank .chip,.chip{min-height:60px;display:inline-flex;align-items:center;justify-content:center;font-size:clamp(20px,3.2vh,36px);padding:10px 22px}
+#hintBtn{display:none !important}
+#bankBtn,#hintBtn,#doneClue,#nobodyBtn,#revealBtn,#okBtn,#noBtn,#cancelClue,#undoClueBtn,#musicBtnClue,#tBtn2,
+#judge .btn,#clueNav .btn,.helpbtns .btn,.team-award-row .btn{
+  min-height:60px;min-width:60px;font-size:clamp(18px,2.3vh,26px);padding:10px 20px;
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box
+}
+#cTog,#cRst,#fTog{min-height:36px;min-width:auto;font-size:14px;padding:6px 12px}
+.team-award{width:min(1100px,100%);text-align:center}
+.team-award-kicker{font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);margin-bottom:6px;font-size:clamp(12px,1.6vh,16px)}
+.team-award-rows{display:grid;grid-template-columns:1fr;gap:8px}
+.team-award.teams-4 .team-award-rows,.team-award.teams-5 .team-award-rows,.team-award.teams-6 .team-award-rows{grid-template-columns:1fr 1fr}
+.team-award-row{display:flex;flex-wrap:nowrap;gap:8px;justify-content:center;align-items:center;margin:0;min-width:0}
+.team-award-row .tn{font-family:'Oswald',sans-serif;font-size:clamp(16px,2.2vh,24px);min-width:6ch;max-width:16ch;text-align:right;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.team-award-row .btn{flex:1 1 0;min-width:0;width:auto}
+#worth{font-size:14px;margin:2px 0}
+.result{font-size:clamp(18px,2.6vh,32px);min-height:0;margin:2px 0}
+.chead{flex-wrap:nowrap;gap:8px;flex:none}
+.chead .tag{font-size:clamp(16px,2.2vh,26px)}
+.who{font-size:clamp(14px,1.8vh,20px);padding:4px 12px;margin-top:2px}
+@media (max-height:700px){
+  #score{padding:12px 8px 24px}
+  #score.teams-6 .team .pts,#clueScore.teams-6 .team .pts{font-size:clamp(18px,3.6vh,28px)}
+  #score.teams-6 .team .nm,#clueScore.teams-6 .team .nm{font-size:clamp(11px,1.8vh,14px)}
+  .top{padding:2px 10px}
+  .top h2{font-size:clamp(18px,3vh,28px)}
+  #clue{padding:10px 10px 22px}
+  .ctext{padding:4px 8px}
+}
+
+/* team overflow and clue stack */
+
+.team{overflow:visible}
+.team .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
+#clueBody{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#clueText.ctext,.ctext{flex:1 1 auto;min-height:0;max-height:none;position:relative;z-index:0;overflow:hidden;align-items:center;justify-content:center}
+.help{position:relative;z-index:1;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;width:100%;margin:4px auto 6px}
+#bank.bank,.bank{position:relative;z-index:1}
+#clue.has-hint .ctext{font-size:clamp(20px,min(4.2vw,6vh),52px)}
+
+
+#clueText.ctext,.ctext{flex:1 1 0%;min-height:3.2em;font-size:clamp(24px,min(5vw,6.8vh),60px)}
+#clue.has-hint #clueText.ctext,#clue.has-hint .ctext{min-height:2.6em;font-size:clamp(22px,min(4.6vw,6.2vh),52px)}
+
+
+#clue.is-steal .steal-flag{font-size:clamp(20px,3.8vh,34px);margin:0 0 2px;letter-spacing:.12em}
+#clue.is-steal.has-hint #clueText.ctext,#clue.is-steal.has-hint .ctext{min-height:1.8em;font-size:clamp(20px,min(4vw,5.4vh),44px);padding:4px 8px}
+#clue.is-steal .help{margin:2px auto 4px}
 
 </style>
 </head>
@@ -304,8 +395,8 @@ html,body{height:100%}
     <div class="field"><label for="level">Difficulty</label>
       <select id="level"><option value="easy" selected>Easy to win (free help on the 100 and 200 tiles)</option><option value="standard">Standard (free help only on 100 tiles)</option><option value="hard">Difficult (no free help, typed answers from 300 up)</option></select></div>
         <div class="field"><label for="hintPct">A hint costs</label>
-      <select id="hintPct"><option value="0">Free (0%)</option><option value="0.15">15% off</option><option value="0.25" selected>25% off</option><option value="0.5">50% off</option></select></div>
-    <div class="field"><label for="bankPct">A word bank costs</label>
+      <select id="hintPct"><option value="0">Free (0%)</option><option value="0.15" selected>15% off</option><option value="0.25">25% off</option><option value="0.5">50% off</option></select></div>
+    <div class="field" hidden><label for="bankPct">A hint costs</label>
       <select id="bankPct"><option value="0">Free (0%)</option><option value="0.15" selected>15% off</option><option value="0.25">25% off</option><option value="0.5">50% off</option></select></div>
 <div class="field"><label for="pin">Teacher PIN (4 or more digits, you need it to change scores)</label>
       <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Choose a PIN"></div>
@@ -320,10 +411,10 @@ html,body{height:100%}
       <b>How to play</b>
       <ol>
         <li>Pick a board, a difficulty and your teams, then press Start.</li>
-        <li>You pick a tile. Students call out the answer. Use the big team buttons to give points or mark a team wrong. A hint or word bank takes a percentage off that team's points.</li>
+        <li>You pick a tile. Students call out the answer. Use the big team buttons to give points or mark a team wrong. A hint (answer choices) takes a percentage off that team's points.</li>
         <li>On harder tiles, press Show answer if you want to see it first. If every team misses, the answer stays on screen and you press Back to board.</li>
         <li>Undo last tile puts the last question back on the board and reverses those points.</li>
-        <li>A hint costs 25% and a word bank costs 15% (you can change those percentages in setup).</li>
+        <li>A hint costs 15% (you can change that percentage in setup). Hint shows answer choices.</li>
         <li>When the board is done, press Finish game.</li>
       </ol>
     </div>
@@ -347,8 +438,8 @@ html,body{height:100%}
     <div class="field"><label for="sSecs">Time for each clue</label>
       <select id="sSecs"><option value="0">No timer</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select></div>
         <div class="field"><label for="sHintPct">A hint costs</label>
-      <select id="sHintPct"><option value="0">Free (0%)</option><option value="0.15">15% off</option><option value="0.25" selected>25% off</option><option value="0.5">50% off</option></select></div>
-    <div class="field"><label for="sBankPct">A word bank costs</label>
+      <select id="sHintPct"><option value="0">Free (0%)</option><option value="0.15" selected>15% off</option><option value="0.25">25% off</option><option value="0.5">50% off</option></select></div>
+    <div class="field" hidden><label for="sBankPct">A hint costs</label>
       <select id="sBankPct"><option value="0">Free (0%)</option><option value="0.15" selected>15% off</option><option value="0.25">25% off</option><option value="0.5">50% off</option></select></div>
 <div class="field"><label for="sName1">Your name</label><input id="sName1" maxlength="30" autocomplete="off" placeholder="First name and last initial"></div>
     <div class="field"><label for="sName2">Partner's name (optional, if you share the laptop)</label><input id="sName2" maxlength="30" autocomplete="off"></div>
@@ -357,7 +448,7 @@ html,body{height:100%}
       <ol>
         <li>Pick a tile. Every clue has a timer. On 100 and 200 tiles, tap the answer.</li>
         <li>On harder fill-in tiles, type the answer. Accents and capitals don't matter.</li>
-        <li>On 300, 400 and 500 tiles a hint costs 25% and a word bank costs 15% (you can change those percentages in setup).</li>
+        <li>On 300, 400 and 500 tiles a hint costs 15% (you can change that percentage in setup). Hint shows answer choices.</li>
         <li>Press Finish to get your score code. Paste it into Google Classroom.</li>
       </ol>
     </div>
@@ -388,19 +479,20 @@ html,body{height:100%}
 </section>
 
 <div id="clue" role="dialog" aria-modal="true" aria-label="Clue">
+  <div id="clueScore" class="scorebar" hidden></div>
   <div id="clueBody">
   <div class="chead">
     <div><div class="tag" id="clueTag"></div><div class="who" id="clueWho"></div></div>
     <div class="timer" id="cTimer"><div class="bar"><i id="cBar"></i></div><div class="tnum" id="cNum">45</div>
       <button class="btn small ghost" id="cTog">Pause</button><button class="btn small ghost" id="cRst">Reset</button></div>
   </div>
+  <div id="stealFlag" class="steal-flag" hidden>STEAL!</div>
   <div class="ctext" id="clueText"></div>
   <div class="help">
     <div class="hintbox" id="hintBox" style="display:none"></div>
     <div class="bank" id="bank" style="display:none"></div>
     <div class="helpbtns">
-      <button class="btn small ghost" id="hintBtn">Show hint (−25%)</button>
-      <button class="btn small ghost" id="bankBtn">Show word bank (−15%)</button>
+      <button class="btn" id="bankBtn">Hint</button>
     </div>
   </div>
   <div class="hint" id="worth" style="text-align:center;font-size:17px"></div>
@@ -471,7 +563,7 @@ html,body{height:100%}
 <section class="screen" id="editor">
   <div class="wrap">
     <h1 style="color:var(--gold);font-size:44px">Edit clues</h1>
-    <p class="hint">Clues are in Italian. The hint is English help. Wrong options make the word bank (separate them with commas). The first two rows of each category show help automatically. Changes save in this browser; use the backup box to move them to another computer.</p>
+    <p class="hint">Clues are in Italian. Wrong options make the Hint choices (separate them with commas). The first two rows of each category show the Hint automatically. Changes save in this browser; use the backup box to move them to another computer.</p>
     <div class="field" style="max-width:420px"><label for="eBoard" style="font-weight:800;color:var(--gold2)">Board</label><select id="eBoard"></select></div>
     <div class="field" style="max-width:420px"><label for="eBoardName" style="font-weight:800;color:var(--gold2)">Board name</label><input id="eBoardName" maxlength="40"></div>
     <div id="eCats"></div>
@@ -925,7 +1017,7 @@ $('#startBtn').addEventListener('click',function(){
  var pinv=$('#pin').value.trim();
  if(!/^[0-9]{4,8}$/.test(pinv)){$('#setupErr').textContent='Choose a Teacher PIN with 4 to 8 digits.';return;}
  $('#setupErr').textContent='';
- state=(function(){var sel=$('#boardSel').value,course=(window.IGQLevels&&IGQLevels.currentPick())||'2',built=null,bi=sel;if(sel==='spiral'||(window.IGQLevels&&sel==='spiral')){built=IGQLevels.build(course);bi=-1;}else bi=+sel;return{mode:'class',board:bi,built:built,course:course,teams:names.map(function(n){return{name:n,score:0};}),used:{},turn:0,secs:+$('#secs').value,penalty:$('#penalty').checked,level:$('#level').value,hintPct:+$('#hintPct').value,bankPct:+$('#bankPct').value,rot:$('#rotSel').value,picks:makePicks(bi,$('#rotSel').value),pin:pinv,steal:$('#steal').checked,stealPct:$('#stealPct').value,log:[]};})();
+ state=(function(){var sel=$('#boardSel').value,course=(window.IGQLevels&&IGQLevels.currentPick())||'2',built=null,bi=sel;if(sel==='spiral'||(window.IGQLevels&&sel==='spiral')){built=IGQLevels.build(course);bi=-1;}else bi=+sel;return{mode:'class',board:bi,built:built,course:course,teams:names.map(function(n){return{name:n,score:0};}),used:{},turn:0,secs:+$('#secs').value,penalty:$('#penalty').checked,level:$('#level').value,hintPct:+$('#hintPct').value,bankPct:+$('#hintPct').value,rot:$('#rotSel').value,picks:makePicks(bi,$('#rotSel').value),pin:pinv,steal:$('#steal').checked,stealPct:$('#stealPct').value,log:[]};})();
  persist();renderBoard();show('boardscr');if(window.IGQLive&&IGQLive.wanted())IGQLive.onGameStart();
 });
 $('#resumeBtn').addEventListener('click',function(){if(classSaved){state=classSaved;renderBoard();show('boardscr');if(window.IGQLive&&IGQLive.wanted())IGQLive.onGameStart();}});
@@ -953,17 +1045,24 @@ function renderBoard(){
  $('#finalBtn').classList.toggle('pulse',allUsed());
  renderScore();
 }
-function renderScore(){
- var s=$('#score');s.innerHTML='';
- var stu=state.mode==='student';
+function fillScoreBox(s){
+ if(!s||!state)return;
+ s.hidden=false;
+ s.innerHTML='';
+ var n=state.teams.length, stu=state.mode==='student';
+ s.setAttribute('data-teams',String(n));
+ s.classList.remove('teams-2','teams-3','teams-4','teams-5','teams-6');
+ s.classList.add('teams-'+n);
  state.teams.forEach(function(t,i){
   var stl=cur&&cur.stealing&&cur.stealIdx===i,d=el('div','team'+((stu||(!stl&&!(cur&&cur.stealing)&&state.turn===i)||stl)?' turn':''));d.style.setProperty('--tc',TEAMCOLORS[i%6]);
   if(stu)d.appendChild(el('div','go','NEXT: '+state.players[state.pturn]));
   else if(stl)d.appendChild(el('div','go','STEAL'));
   else if(state.turn===i&&!(cur&&cur.stealing))d.appendChild(el('div','go','UP NOW'));
   var nm=el('button','nm',t.name);
-  if(stu){nm.style.cursor='default';}
-  else{nm.style.cursor='default';}
+  nm.type='button';
+  nm.title=t.name;
+  nm.setAttribute('aria-label',t.name+', '+t.score+' points');
+  nm.style.cursor='default';
   var p=el('div','pts'+(t.score<0?' neg':''),String(t.score));
   d.appendChild(nm);d.appendChild(p);
   if(window.IGQLive&&IGQLive.active()){
@@ -974,14 +1073,12 @@ function renderScore(){
     }
     IGQLive.decorateTeam(d,i);
   }
-  if(false){
-   var adj=el('div','adj');
-   [[-100,'\u2212100'],[100,'+100']].forEach(function(x){var bt=el('button',null,x[1]);bt.setAttribute('aria-label',t.name+' '+x[1]);
-    bt.addEventListener('click',function(){t.score+=x[0];persist();renderScore();});adj.appendChild(bt);});
-   d.appendChild(adj);
-  }
   s.appendChild(d);
  });
+}
+function renderScore(){
+ fillScoreBox($('#score'));
+ fillScoreBox($('#clueScore'));
  if(window.IGQLive&&IGQLive.wanted())IGQLive.push();
  var ul=$('#undoLastBtn');
  if(ul){
@@ -1011,14 +1108,17 @@ function pts(){
  var base=VALUES[cur.r],pen=cur.r<=freeRow()?0:(cur.pen||0);
  return Math.max(25,Math.round(base*(1-pen)/5)*5);
 }
-function hintPct(){var v=(state&&state.hintPct);return v==null?0.25:+v;}
-function bankPct(){var v=(state&&state.bankPct);return v==null?0.15:+v;}
+function hintPct(){
+ var v=state&&state.hintPct;
+ if(v==null&&state&&state.bankPct!=null)v=state.bankPct;
+ return v==null?0.15:+v;
+}
+function bankPct(){return hintPct();}
 function pctLabel(p){return Math.round((p||0)*100)+'%';}
 function helpCost(){return !!(cur&&cur.r>freeRow());}
 function helpNote(){
  var bits=[];
- if(cur&&cur.hintOn&&helpCost()&&hintPct()) bits.push('hint \u2212'+pctLabel(hintPct()));
- if(cur&&cur.bankOn&&helpCost()&&bankPct()) bits.push('word bank \u2212'+pctLabel(bankPct()));
+ if(cur&&cur.bankOn&&helpCost()&&hintPct()) bits.push('hint \u2212'+pctLabel(hintPct()));
  return bits.length?' \u00b7 '+bits.join(' \u00b7 '):'';
 }
 function ensureCurHelp(){
@@ -1031,10 +1131,12 @@ function updateButtons(){
  ensureCurHelp();
  var cl=cur.cl,cost=helpCost();
  $('#okBtn').textContent='Correct +'+(cur.stealing?stealPts():pts());
- var hb=$('#hintBtn');hb.style.display=(!cur.hintOn && !cur.resolved)?'inline-block':'none';
- hb.textContent='Show hint'+(cost&&hintPct()?' (\u2212'+pctLabel(hintPct())+')':' (free)');
- var bb=$('#bankBtn');bb.style.display=(!cur.bankOn && !cur.resolved)?'inline-block':'none';
- bb.textContent='Show word bank'+(cost&&bankPct()?' (\u2212'+pctLabel(bankPct())+')':' (free)');
+ var hb=$('#hintBtn');if(hb)hb.style.display='none';
+ var bb=$('#bankBtn');
+ if(bb){
+  bb.style.display=(!cur.bankOn && !cur.resolved)?'inline-flex':'none';
+  bb.textContent='Hint'+(cost&&hintPct()?' (\u2212'+pctLabel(hintPct())+')':' (free)');
+ }
  if(cur.stealing){
   $('#worth').textContent='Steal: '+stealPts()+' points'+helpNote()+' \u00b7 '+(cur.stu?'tap the answer':'students call out the answer');
   return;
@@ -1051,16 +1153,19 @@ function showBank(){
    c.addEventListener('click',function(){chipPick(w);});
    c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();chipPick(w);}});}
   bk.appendChild(c);});
- bk.style.display='flex';
+ bk.style.display='flex';var clueEl=$('#clue');if(clueEl)clueEl.classList.add('has-hint');
  if(window.IGQLive&&IGQLive.wanted())IGQLive.push();
 }
 function requestHelp(kind){
  if(!cur||cur.resolved)return;
+ if(cur.bankOn)return;
  ensureCurHelp();
  var cost=helpCost();
- if(kind==='hint'&&!cur.hintOn){if(cost)cur.pen=(cur.pen||0)+hintPct();showHint();updateButtons();}
- if(kind==='bank'&&!cur.bankOn){if(cost)cur.pen=(cur.pen||0)+bankPct();if(!cur.stu&&!(window.IGQLive&&IGQLive.wanted())&&!isTeacherRun()){cur.stu=true;$('#judge').style.display='none';}showBank();updateButtons();}
+ if(cost)cur.pen=hintPct();
+ if(!cur.stu&&!(window.IGQLive&&IGQLive.wanted())&&!(typeof isTeacherRun==='function'&&isTeacherRun())){cur.stu=true;$('#judge').style.display='none';}
+ showBank();updateButtons();
 }
+
 function isTeacherRun(){return !!(state&&state.mode!=='student'&&!(window.IGQLive&&IGQLive.wanted()));}
 function paintTeamAward(){
  var box=$('#teamAward');if(!box)return;
@@ -1076,8 +1181,9 @@ function paintTeamAward(){
     '<button type="button" class="btn redb" data-award="no" data-team="'+i+'">Wrong</button>')+
    '</div>';
  }).join('');
- box.innerHTML='<div class="team-award-kicker">Award points to a team</div>'+rows;
- Array.prototype.forEach.call(box.querySelectorAll('.tn'),function(n,i){n.textContent=state.teams[i].name;});
+ box.className='team-award teams-'+state.teams.length;
+ box.innerHTML='<div class="team-award-kicker">Award points to a team</div><div class="team-award-rows">'+rows+'</div>';
+ Array.prototype.forEach.call(box.querySelectorAll('.tn'),function(n,i){n.textContent=state.teams[i].name;n.title=state.teams[i].name;});
  box.style.display='block';
 }
 function awardTeam(ti,correct){
@@ -1100,8 +1206,9 @@ function awardTeam(ti,correct){
   return;
  }
  cur.stealing=true;cur.retried=true;
- $('#clueWho').textContent='Award another team';
- var rs=$('#clueRes');rs.textContent='Wrong. You can award another team.';rs.className='result no';
+ setStealUI(true,'STEAL! Other teams can try.');
+ restartClueTimer();
+ var rs=$('#clueRes');rs.textContent='Wrong. Other teams can steal.';rs.className='result no';
  paintTeamAward();persist();renderScore();
 }
 function undoOpenClue(){
@@ -1137,7 +1244,7 @@ function openClue(c,r){
  if(!badge){badge=el('span','clue-badge');badge.id='clueSrcBadge';var tag=$('#clueTag');tag.parentNode.insertBefore(badge,tag.nextSibling);}
  if(cl.srcLevel&&window.IGQLevels){badge.hidden=false;badge.textContent=IGQLevels.short(cl.srcLevel)+(cl.draft?' · draft':'');}
  else {badge.hidden=true;badge.textContent='';}
- $('#clueWho').textContent=who+' is answering';
+ setStealUI(false);var clueEl=$('#clue');if(clueEl)clueEl.classList.remove('has-hint','is-steal');$('#clueWho').textContent=who+' is answering';
  $('#clueText').textContent=cl.q;
  $('#clueAns').textContent=cl.a;$('#clueAns').classList.add('hid');$('#clueRes').textContent='';$('#clueRes').className='result';
  $('#hintBox').style.display='none';$('#bank').style.display='none';
@@ -1150,7 +1257,7 @@ function openClue(c,r){
  $('#nobodyBtn').style.display='none';$('#undoClueBtn').style.display='none';
  paintTeamAward();
 
- if(r<=freeRow()){if(cl.w.length)showBank();if(cl.h&&!cur.hintOn)showHint();}
+ if(r<=freeRow()){if(cl.w&&cl.w.length)showBank();}
  if(cur.typed&&state.mode==='student')$('#typeBox').style.display='flex';
  updateButtons();
  $('#cTimer').style.display=(state.secs>0)?'flex':'none';
@@ -1170,7 +1277,7 @@ function resolve(correct){
  revealClue();ct.stop();
  if(correct){var p=pts();team.score+=p;res.textContent=team.name+' +'+p;res.className='result ok';sndOk();}
  else{if(state.penalty){team.score-=VALUES[cur.r];res.textContent=team.name+' \u2212'+VALUES[cur.r];}else res.textContent='Not this time. Next team is up.';res.className='result no';sndNo();}
- $('#judge').style.display='none';$('#hintBtn').style.display='none';$('#bankBtn').style.display='none';
+ $('#judge').style.display='none';if($('#hintBtn'))$('#hintBtn').style.display='none';$('#bankBtn').style.display='none';
  $('#cancelClue').style.display='none';$('#doneClue').style.display='inline-block';$('#doneClue').focus();
  persist();renderScore();
 }
@@ -1181,7 +1288,7 @@ function finishClue(msg,cls){
  revealClue();ct.stop();$('#judge').style.display='none';
  var res=$('#clueRes');res.textContent=msg;res.className='result '+cls;
  var who=$('#clueWho');if(who)who.textContent='Answered';
- $('#hintBtn').style.display='none';$('#bankBtn').style.display='none';$('#typeBox').style.display='none';
+ if($('#hintBtn'))$('#hintBtn').style.display='none';$('#bankBtn').style.display='none';$('#typeBox').style.display='none';
  $('#cancelClue').style.display='none';
  var nobody=$('#nobodyBtn');if(nobody)nobody.style.display='none';
  var ta=$('#teamAward');if(ta)ta.style.display='none';
@@ -1193,15 +1300,22 @@ function finishClue(msg,cls){
 function stealOpen(){if(cur.typed)return true;var left=[].filter.call($('#bank').querySelectorAll('.chip'),function(c){return !c.classList.contains('wrong');}).length;return left>=2;}
 function stealPts(){var p=pts();return state.stealPct==='full'?p:Math.max(25,Math.round(p*0.5/5)*5);}
 function teamName(i){return state.teams[i].name;}
+function setStealUI(on,label){
+ var clue=$('#clue');if(clue)clue.classList.toggle('is-steal',!!on);
+ var flag=$('#stealFlag');if(flag)flag.hidden=!on;
+ if(on&&label){var w=$('#clueWho');if(w)w.textContent=label;}
+}
+function restartClueTimer(){ if(state&&state.secs>0)ct.set(state.secs); }
 function nextStealer(msg){
  cur.stealIdx=cur.stealQueue.shift();
  $('#clueWho').textContent=teamName(cur.stealIdx)+' is answering';
  var res=$('#clueRes');res.textContent=msg;res.className='result no';
  $('#typeIn').value='';
  if(cur.typed&&state.mode==='student'){$('#typeBox').style.display='flex';$('#typeIn').focus();}
- $('#hintBtn').style.display='none';$('#bankBtn').style.display='none';
+ if($('#hintBtn'))$('#hintBtn').style.display='none';$('#bankBtn').style.display='none';
  $('#worth').textContent='Steal: '+stealPts()+' points · '+(cur.stu?'tap your answer':'students call out the answer');
- if(state.secs>0)ct.set(Math.min(state.secs,20));
+ setStealUI(true,'STEAL!  '+teamName(cur.stealIdx)+' is answering');
+ restartClueTimer();
  updateButtons();
 }
 function startSteal(timeout){
@@ -1214,9 +1328,10 @@ function startSteal(timeout){
     finishClue((timeout?'Time is up. ':'Nobody got it. ')+'The answer is above.','no');
     return;
    }
-   cur.retried=true;sndNo();IGQLive.reopenExceptTried();
-   $('#clueWho').textContent='Buzzing is open again';
-   var rs=$('#clueRes');rs.textContent=(timeout?'Time is up. ':'Wrong. ')+'Other teams can buzz.';rs.className='result no';
+   cur.retried=true;cur.stealing=true;sndNo();IGQLive.reopenExceptTried();
+   setStealUI(true,'STEAL! Other teams can buzz.');
+   restartClueTimer();
+   var rs=$('#clueRes');rs.textContent=(timeout?'Time is up. ':'Wrong. ')+'Other teams can steal.';rs.className='result no';
    renderScore();return;
   }
   cur.stealQueue=q;cur.stealing=true;cur.retried=true;
@@ -1275,8 +1390,8 @@ function closeClue(markUsed){
 $('#revealBtn').addEventListener('click',revealClue);
 $('#okBtn').addEventListener('click',function(){if(cur&&!cur.resolved)stuDone(true);});
 $('#noBtn').addEventListener('click',function(){if(cur&&!cur.resolved)stuDone(false);});
-$('#hintBtn').addEventListener('click',function(){requestHelp('hint');});
-$('#bankBtn').addEventListener('click',function(){requestHelp('bank');});
+if($('#hintBtn'))$('#hintBtn').addEventListener('click',function(){requestHelp('bank');});
+if($('#bankBtn'))$('#bankBtn').addEventListener('click',function(){requestHelp('bank');});
 $('#doneClue').addEventListener('click',function(){closeClue(true);});
 $('#nobodyBtn').addEventListener('click',function(){if(cur&&!cur.resolved)finishClue('Nobody buzzed. The answer is above.','no');});
 $('#undoClueBtn').addEventListener('click',function(){undoOpenClue();});
@@ -1496,7 +1611,7 @@ $('#sStart').addEventListener('click',function(){
  var n1=$('#sName1').value.trim(),n2=$('#sName2').value.trim();
  if(!n1){$('#sErr').textContent='Type your name first.';return;}
  var pl=[n1];if(n2)pl.push(n2);
- state=(function(){var sel=$('#sBoardSel').value,course=(window.IGQLevels&&IGQLevels.currentPick())||'2',built=null,bi=sel;if(sel==='spiral'){built=IGQLevels.build(course);bi=-1;}else bi=+sel;return{mode:'student',board:bi,built:built,course:course,teams:[{name:pl.join(' & '),score:0}],players:pl,pturn:0,used:{},turn:0,secs:+$('#sSecs').value,penalty:false,hintPct:+$('#sHintPct').value,bankPct:+$('#sBankPct').value,rot:$('#sRotSel').value,picks:makePicks(bi,$('#sRotSel').value)};})();
+ state=(function(){var sel=$('#sBoardSel').value,course=(window.IGQLevels&&IGQLevels.currentPick())||'2',built=null,bi=sel;if(sel==='spiral'){built=IGQLevels.build(course);bi=-1;}else bi=+sel;return{mode:'student',board:bi,built:built,course:course,teams:[{name:pl.join(' & '),score:0}],players:pl,pturn:0,used:{},turn:0,secs:+$('#sSecs').value,penalty:false,hintPct:+$('#sHintPct').value,bankPct:+$('#sHintPct').value,rot:$('#sRotSel').value,picks:makePicks(bi,$('#sRotSel').value)};})();
  $('#sErr').textContent='';persist();renderBoard();show('boardscr');
 });
 $('#sResume').addEventListener('click',function(){if(stuSaved){state=stuSaved;renderBoard();show('boardscr');}});
