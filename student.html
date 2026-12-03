@@ -8,7 +8,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="Assunta Scotto">
 <meta name="copyright" content="© 2026 Assunta Scotto. Created November 24 to December 1, 2026.">
 <title>Il Gran Quiz — student version</title>
@@ -17,7 +17,7 @@
 <style>
 :root{--navy:#050e30;--navy2:#0e2468;--tile:#2150c8;--tile2:#12308a;--gold:#f6c744;--gold2:#ffe38a;--green:#0aa355;--red:#d7313d;--ink:#f4f7ff;--mute:#a9bbee;--line:#3a56b5}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0;min-height:100%}
 body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% -10%,#1a3bb0 0,var(--navy2) 38%,var(--navy) 80%);background-attachment:fixed;overflow-x:hidden}
 h1,h2,h3,.disp{font-family:'Oswald','Arial Narrow',Impact,sans-serif;letter-spacing:.04em;font-weight:700;margin:0}
 .tri{height:8px;background:linear-gradient(90deg,var(--green) 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
@@ -179,7 +179,6 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 
 
 /* Chromebook / laptop short viewports (1366x768 with Chrome chrome ≈ 650px tall) */
-html,body{height:100%}
 #boardscr.on{height:100%;height:100dvh}
 @media (max-height:760px){
   #setup,#stuSetup{padding:8px 16px 12px;justify-content:flex-start}
@@ -222,7 +221,7 @@ html,body{height:100%}
 
 
 /* --- Six-team row, no-scroll classroom view, big teacher targets --- */
-html,body{height:100%;height:100dvh;max-height:100dvh;overflow:hidden}
+/* no-scroll is applied only with .igq-play, see setup CSS below */
 .tri{position:fixed;top:0;left:0;right:0;height:8px;z-index:70}
 #boardscr.on{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;height:100dvh;max-height:100dvh;overflow:hidden;box-sizing:border-box;padding-top:8px}
 #score,#clueScore{flex-wrap:nowrap;align-items:stretch;min-width:0}
@@ -346,6 +345,41 @@ html,body{height:100%;height:100dvh;max-height:100dvh;overflow:hidden}
 #winscr .pod.win{font-size:clamp(26px,4.4vh,40px)}
 @media (max-width:900px){
   #finalscr .wagers,#finalscr .awards{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+
+/* Form pages (setup, solo setup, editor, code) scroll and zoom normally.
+   No-scroll / fit-to-viewport applies only while a game screen is open. */
+html,body{height:auto;max-height:none;overflow:visible}
+body{overflow-x:hidden;overflow-y:auto}
+html.igq-play,html.igq-play body,body.igq-play{
+  height:100%;height:100dvh;max-height:100dvh;overflow:hidden;
+}
+#setup.screen.on,#stuSetup.screen.on,#editor.screen.on,#codescr.screen.on{
+  height:auto;max-height:none;overflow:visible;
+  min-height:100%;min-height:100dvh;
+  justify-content:flex-start;align-items:center;
+  padding:24px 16px 88px;
+  box-sizing:border-box;
+}
+#setup .card,#stuSetup .card{
+  width:min(900px,100%);
+  max-width:900px;
+  font-size:17px;
+}
+#setup .card label,#stuSetup .card label{font-size:17px}
+#setup input,#setup select,#stuSetup input,#stuSetup select,
+#setup textarea,#stuSetup textarea{font-size:17px}
+#setup .how,#stuSetup .how{font-size:16px}
+#setup .how b,#stuSetup .how b{font-size:17px}
+#setup .mode-pick b{font-size:18px}
+#setup .mode-pick span{font-size:16px;line-height:1.4}
+#setup .sub,#stuSetup .sub{font-size:18px}
+#setup .show-link-row{width:min(900px,100%)}
+@media (max-height:760px){
+  #setup,#stuSetup{padding:16px 16px 88px;justify-content:flex-start}
+  #setup .sub,#stuSetup .sub{font-size:17px}
+  .course-blurb{font-size:16px}
 }
 
 </style>
@@ -985,7 +1019,21 @@ function clueAt(c,r){
  return(v>0&&cl.alts&&cl.alts[v-1])?cl.alts[v-1]:cl;
 }
 
-function show(id){var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.remove('on');$('#'+id).classList.add('on');window.scrollTo(0,0);}
+function setPlayLayout(on){
+ document.documentElement.classList.toggle('igq-play',!!on);
+ document.body.classList.toggle('igq-play',!!on);
+ if(!on){
+  document.documentElement.style.overflow='';
+  document.body.style.overflow='';
+  document.documentElement.style.maxHeight='';
+  document.body.style.maxHeight='';
+  document.documentElement.style.height='';
+  document.body.style.height='';
+ }
+}
+function isPlayScreen(id){return id==='boardscr'||id==='finalscr'||id==='winscr';}
+function show(id){var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.remove('on');$('#'+id).classList.add('on');setPlayLayout(isPlayScreen(id));window.scrollTo(0,0);}
+
 function persist(){if(!state)return;if(state.mode==='student'){stuSaved=state;lsSet('igt_stu1',state);}else{classSaved=state;lsSet('igt_state1',state);}}
 function ask(msg,onYes,okLabel){
  var d=$('#dlg');$('#dlgMsg').textContent=msg;$('#dlgYes').textContent=okLabel||'OK';d.style.display='flex';
