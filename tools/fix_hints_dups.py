@@ -204,8 +204,10 @@ def fix_word_bank(q, a, w):
         k = norm(item)
         if not k or k in seen:
             continue
-        # drop English 'home' padding on Italian answers
-        if k == 'home' and not re.search(r'^[a-z ]+$', a or '', re.I):
+        # drop English 'home' padding unless the clue truly asks for an English meaning
+        meaning = bool(re.search(r'che cosa significa|what does|in inglese|in english', q or '', re.I))
+        english = meaning and bool(re.match(r"^[A-Za-z][A-Za-z \-'’?!]*$", (a or '').strip())) and not re.search(r'[àèéìòù]', a or '')
+        if k == 'home' and not english:
             continue
         seen.add(k)
         cleaned.append(item)
