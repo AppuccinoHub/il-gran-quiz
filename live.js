@@ -104,7 +104,7 @@ function snapshot(){
  if(st&&st.mode==='class'){
   if(document.getElementById('winscr')&&document.getElementById('winscr').classList.contains('on')) view='winner';
   else if(document.getElementById('finalscr')&&document.getElementById('finalscr').classList.contains('on')){
-   view=(f&&f.stage===2)?'final-clue':'final-wager';
+   view=(f&&f.stage===2)?'final-clue':(f&&f.stage>=1)?'final-wager':'final-intro';
   }else if(document.getElementById('clue')&&document.getElementById('clue').classList.contains('on')) view='clue';
   else if(document.getElementById('boardscr')&&document.getElementById('boardscr').classList.contains('on')) view='board';
  }
@@ -130,8 +130,9 @@ function snapshot(){
   };
  }
  var final=null;
- if(st&&b&&b.final&&(view==='final-wager'||view==='final-clue'||view==='winner')){
-  final={cat:b.final.cat, clue:(view==='final-clue'||view==='winner')?b.final.q:null, revealed:!!(f&&f.stage===2&&document.getElementById('fAns')&&!document.getElementById('fAns').classList.contains('hid'))};
+ if(st&&(view==='final-intro'||view==='final-wager'||view==='final-clue'||view==='winner')){
+  var bf=(b&&b.final&&b.final.q&&b.final.a)?b.final:(api&&api.getBoardFinal?api.getBoardFinal():null);
+  final={cat:bf&&bf.cat, clue:(view==='final-clue'||view==='winner')?(bf&&bf.q):null, revealed:!!(f&&f.stage===2&&document.getElementById('fAns')&&!document.getElementById('fAns').classList.contains('hid'))};
  }
  return{
   type:'state', seq:++host.seq, code:host.code,

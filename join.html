@@ -326,13 +326,18 @@ function render(){
    }else{
     setBuzz('wait', 'Wait for the question…');
    }
+  }else if(st.view==='final-intro'){ hideHelp();
+   buzz.style.display='none';
+   finalBox.style.display='none';
+   clueBox.innerHTML='<div class="wait">Bonus round is starting… Get ready to wager.</div>';
+   document.getElementById('playTeams').innerHTML='';
   }else if(st.view==='final-wager'||st.view==='final-clue'){ hideHelp();
    buzz.style.display='none';
    finalBox.style.display='block';
    var max=team?Math.max(0,team.score):0;
    document.getElementById('wagerIn').max=max;
    if(st.view==='final-wager'){
-    clueBox.innerHTML='<div class="wait">Final round: '+(st.final&&st.final.cat?st.final.cat:'')+'</div>';
+    clueBox.innerHTML='<div class="wait">Bonus round: '+(st.final&&st.final.cat?st.final.cat:'')+'</div>';
     document.getElementById('finalHint').textContent='Wager from 0 to '+max+' points.';
     document.getElementById('wagerRow').style.display='flex';
     document.getElementById('finalAnsRow').style.display='none';
@@ -356,7 +361,7 @@ function render(){
   }
   var pt=document.getElementById('playTeams');
   if(pt){
-   if(st.view==='clue'||st.view==='final-wager'||st.view==='final-clue'||st.view==='winner'){pt.innerHTML='';}
+   if(st.view==='clue'||st.view==='final-intro'||st.view==='final-wager'||st.view==='final-clue'||st.view==='winner'){pt.innerHTML='';}
    else{
     pt.innerHTML=st.teams.map(function(tm,i){
      return '<button type="button" class="tbtn" data-playteam="'+i+'" aria-pressed="'+(s.team===i)+'"><span class="dot" style="--tc:'+tm.color+'"></span>'+tm.name+'</button>';
