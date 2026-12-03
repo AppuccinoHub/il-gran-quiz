@@ -206,43 +206,97 @@
   return uniq(bag, a);
  }
 
- function makeHint(cl){
-  var h=(cl.h||'').trim();
-  if(h) return h;
-  var q=cl.q||'', a=cl.a||'';
-  var parsed=parseConj(q);
-  if(parsed){
-   if(parsed.tense==='imp') return 'Imperfetto: used for how things were, or what someone used to do. '+parsed.person+' of '+parsed.inf+'.';
-   if(parsed.tense==='pp'){
-    var aux=AUX_ESSERE.indexOf(parsed.inf)>=0?'essere':'avere';
-    return 'Passato prossimo: '+aux+' + the past participle of '+parsed.inf+'.';
+ function hasPhrase(hay, needle){
+  if(!hay || !needle) return false;
+  return (new RegExp('(?:^| )'+needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?: |$)')).test(' '+hay+' ');
+ }
+ function nounFromQ(q){
+  q=q||'';
+  var m=/_{2,}\s+([A-Za-zÀ-ÿ'’]+)/.exec(q) || /goes with\s+[«"]?([A-Za-zÀ-ÿ'’]+)/i.exec(q) || /the\s*\+\s*([A-Za-zÀ-ÿ'’]+)/i.exec(q);
+  return m ? m[1].replace(/['’].*$/,'') : '';
+ }
+ function genderStartHint(noun){
+  if(!noun) return 'Match the article to the gender, number, and first letter of the noun.';
+  var raw=noun.replace(/['’].*$/,'');
+  var lower=norm(raw);
+  var irregularMasc=/(ma|pa|programma|problema|tema|clima|sistema|poeta|dentista)$/.test(lower);
+  var irregularFem=/^(mano|radio|foto|moto|auto)$/.test(lower);
+  var fem = irregularFem || (/a$/.test(lower) && !irregularMasc);
+  var gender=fem?'feminine':'masculine';
+  var cap=raw.charAt(0).toUpperCase()+raw.slice(1);
+  if(/^[aeiou]/.test(lower)) return cap+' is '+gender+' and starts with a vowel.';
+  if(/^(z|gn|ps|s[^aeiou])/.test(lower)) return cap+' is '+gender+' and starts with a special sound (z, s+consonant, gn, or ps).';
+  if(fem) return cap+' is feminine and starts with a consonant.';
+  return cap+' is masculine and starts with a regular consonant.';
+ }
+ function hintLeaks(hint, answer, question){
+  var nh=norm(hint), na=norm(answer);
+  if(!na || !nh) return false;
+  var englishish={a:1,in:1,di:1,da:1,e:1,o:1,ad:1,or:1};
+  if(hasPhrase(nh, na)){
+   if(!englishish[na]) return true;
+   if(/(?:[:→]|use|takes|take|say|write|need|choose|pick)\s+/.test(norm(hint)) && hasPhrase(nh, na)){
+    // short preposition shown as the form to use
+    if(/[:→]/.test(hint) || new RegExp('\\b(?:use|takes|take|say)\\s+'+na+'\\b','i').test(hint)) return true;
    }
-   if(parsed.inf==='essere'||parsed.inf==='avere') return 'Remember which verb you need — essere or avere — and the form for '+parsed.person+'.';
-   if(parsed.inf.endsWith('are')) return 'Regular -are verb. For '+parsed.person+', the ending is -'+endingFor(parsed.inf, parsed.person)+'.';
-   return 'Conjugate '+parsed.inf+' for '+parsed.person+'.';
   }
-  if(/che cosa significa/i.test(q) || /what does/i.test(q)) return 'Think of the English meaning of the Italian word or phrase in quotes.';
+  var noun=norm(nounFromQ(question||''));
+  var arts=['il','lo','la','l','i','gli','le','un','uno','una'];
+  var ts=na.split(' ').filter(Boolean);
+  if(ts.length && arts.indexOf(ts[0])>=0 && ts.length>1 && hasPhrase(nh, na)) return true;
+  if(ts.length===1 && arts.indexOf(ts[0])>=0 && noun && hasPhrase(nh, ts[0]+' '+noun)) return true;
+  return false;
+ }
+ function safeHint(q, a){
+  q=q||''; a=a||'';
+  if(/^(il|lo|la|l['’]|i|gli|le|un|uno|una|un['’])$/i.test(a.trim()) || /quale articolo|indefinite|definite article/i.test(q)){
+   return genderStartHint(nounFromQ(q));
+  }
+  if(/che cosa significa|what does/i.test(q)) return 'Think of the English meaning of the Italian word or phrase in quotes.';
   if(/come si dice/i.test(q)){
    if(/i like/i.test(q)) return 'One thing: mi piace. More than one: mi piacciono.';
-   if(/years old|anni/i.test(q)) return 'Age uses avere, not essere: ho … anni.';
-   if(/hungry|thirsty|hot|cold|scared|fame|sete|freddo|caldo|paura/i.test(q)) return 'These use avere, not essere: ho fame, ho sete, ho freddo, ho caldo, ho paura.';
-   if(/from |di dove|sono di/i.test(q)) return 'Use essere + di + the place: sono di…';
+   if(/years old|anni/i.test(q)) return 'Age uses avere, not essere.';
+   if(/hungry|thirsty|hot|cold|scared|fame|sete|freddo|caldo|paura/i.test(q)) return 'These feelings and conditions use avere, not essere.';
+   if(/from |di dove|sono di/i.test(q)) return 'Use essere + di + the place.';
    return 'Say it in Italian. Keep the article if the answer needs one.';
   }
-  if(/quale articolo|definite article|indefinite/i.test(q) || /^(il|lo|la|l'|l’|i|gli|le|un|uno|una|un')$/i.test(a.trim())){
-   return 'Match the article to gender, number, and the first letter of the noun (lo/gli before z, s+consonant, or gn).';
-  }
-  if(/imperfett|used to|quando ero/i.test(q)) return 'Imperfetto is for habits and descriptions in the past, not a single finished action.';
-  if(/passato prossimo|ieri |una volta/i.test(q)) return 'Passato prossimo is for a finished action. Check whether the verb takes essere or avere.';
-  if(/ausiliare/i.test(q)) return 'Most verbs take avere. Verbs of motion and essere itself take essere, and the participle agrees.';
-  if(cl.cat && /andare/i.test(cl.cat||'')) return 'Andare is irregular: io vado, tu vai, lui/lei va, noi andiamo, voi andate, loro vanno.';
-  if(/___/.test(q)){
-   var cue=(/\(([^)]+)\)\s*$/.exec(q)||[])[1];
-   if(cue) return 'The word in parentheses tells you what goes in the blank: '+cue+'.';
-   return 'Read the whole sentence and fill the blank with one Italian word or short form.';
-  }
-  if(/dove |quando |chi |perché |quale /i.test(q)) return 'Answer with a short Italian word or phrase. Look at the question word (chi, dove, quando, quale…).';
-  return 'Read the question carefully and give the expected Italian (or English, if it asks for a meaning).';
+  return 'Read the question carefully and give the short answer it is asking for.';
+ }
+ function makeHint(cl){
+  var q=cl.q||'', a=cl.a||'';
+  var h=(cl.h||'').trim();
+  if(h && !hintLeaks(h, a, q)) return h;
+  var parsed=parseConj(q);
+  var out='';
+  if(parsed){
+   if(parsed.tense==='imp') out='Imperfetto: used for how things were, or what someone used to do. '+parsed.person+' of '+parsed.inf+'.';
+   else if(parsed.tense==='pp'){
+    var aux=AUX_ESSERE.indexOf(parsed.inf)>=0?'essere':'avere';
+    out='Passato prossimo: '+aux+' + the past participle of '+parsed.inf+'.';
+   }else if(parsed.inf==='essere'||parsed.inf==='avere') out='Remember which verb you need — essere or avere — and the form for '+parsed.person+'.';
+   else if(parsed.inf.endsWith('are')) out='Regular -are verb. For '+parsed.person+', the ending is -'+endingFor(parsed.inf, parsed.person)+'.';
+   else out='Conjugate '+parsed.inf+' for '+parsed.person+'.';
+  }else if(/che cosa significa/i.test(q) || /what does/i.test(q)){
+   out='Think of the English meaning of the Italian word or phrase in quotes.';
+  }else if(/come si dice/i.test(q)){
+   if(/i like/i.test(q)) out='One thing: mi piace. More than one: mi piacciono.';
+   else if(/years old|anni/i.test(q)) out='Age uses avere, not essere.';
+   else if(/hungry|thirsty|hot|cold|scared|fame|sete|freddo|caldo|paura/i.test(q)) out='These feelings and conditions use avere, not essere.';
+   else if(/from |di dove|sono di/i.test(q)) out='Use essere + di + the place.';
+   else out='Say it in Italian. Keep the article if the answer needs one.';
+  }else if(/quale articolo|definite article|indefinite/i.test(q) || /^(il|lo|la|l'|l’|i|gli|le|un|uno|una|un')$/i.test(a.trim())){
+   out=genderStartHint(nounFromQ(q));
+  }else if(/imperfett|used to|quando ero/i.test(q)) out='Imperfetto is for habits and descriptions in the past, not a single finished action.';
+  else if(/passato prossimo|ieri |una volta/i.test(q)) out='Passato prossimo is for a finished action. Check whether the verb takes essere or avere.';
+  else if(/ausiliare/i.test(q)) out='Most verbs take avere. Verbs of motion and essere itself take essere, and the participle agrees.';
+  else if(cl.cat && /andare/i.test(cl.cat||'')) out='Andare is irregular — think of the io, tu, and lui/lei forms you already know.';
+  else if(/___/.test(q)){
+   out='Read the whole sentence. The English between the parentheses, if there is any, tells you what belongs in the blank — say it in Italian.';
+  }else if(/dove |quando |chi |perché |quale /i.test(q)) out='Answer with a short Italian word or phrase. Look at the question word (chi, dove, quando, quale…).';
+  else out='Read the question carefully and give the expected Italian (or English, if it asks for a meaning).';
+  if(!out || hintLeaks(out, a, q)) out=safeHint(q,a);
+  if(hintLeaks(out, a, q)) out='Think about the grammar or vocabulary this clue is testing, without reading the answer off the hint.';
+  return out;
  }
 
  function shortWordTraps(a){

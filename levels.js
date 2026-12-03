@@ -65,6 +65,65 @@
  }
  function pickN(arr,n){ return shuffle(arr).slice(0, Math.max(0,n)); }
 
+ var ARTICLES=['il','lo','la','l','i','gli','le','un','uno','una'];
+ function normKey(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+   .replace(/[’'`«»“”]/g,"'").replace(/\bl'/g,'l ').replace(/\bun'/g,'un ')
+   .replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ }
+ function styleOf(q){
+  q=String(q||'');
+  if(/come si dice/i.test(q)) return 'come';
+  if(/che cosa significa|what does|in inglese/i.test(q)) return 'significa';
+  if(/quale articolo|articolo (va|si)|indefinite article|definite article/i.test(q)) return 'articolo';
+  if(/coniug|presente di|imperfetto di|passato prossimo di/i.test(q)) return 'conj';
+  if(/come si chiama|chi è|che cos'è/i.test(q)) return 'chiama';
+  if(/_{2,}|completa:/i.test(q)) return 'blank';
+  if(/vero o falso|true or false/i.test(q)) return 'tf';
+  return 'other';
+ }
+ function coreOf(answer){
+  var ts=normKey(answer).split(' ').filter(Boolean);
+  while(ts.length && ARTICLES.indexOf(ts[0])>=0) ts.shift();
+  return ts.join(' ');
+ }
+ function nounFromQuestion(q){
+  q=q||'';
+  var m=/(the\s*\+\s*)([A-Za-zÀ-ÿ'’]+)/i.exec(q);
+  if(m) return normKey(m[2]);
+  m=/_{2,}\s+([A-Za-zÀ-ÿ'’]+)/.exec(q);
+  if(m) return normKey(m[1]);
+  m=/([A-Za-zÀ-ÿ'’]+)\s+_{2,}/.exec(q);
+  if(m) return normKey(m[1]);
+  m=/goes with\s+[«"]?([A-Za-zÀ-ÿ'’]+)/i.exec(q);
+  if(m) return normKey(m[1]);
+  return '';
+ }
+ function targetKeys(cl){
+  cl=cl||{};
+  var q=cl.q||'', a=cl.a||'', keys=[], na=normKey(a);
+  if(na) keys.push('A:'+na);
+  var co=coreOf(a);
+  var nTok=na?na.split(' ').filter(Boolean).length:0;
+  if(co && nTok<=4 && co.split(' ').length<=2 && co.length>=3) keys.push('C:'+co);
+  var nq=nounFromQuestion(q);
+  if(nq && nq.length>=3) keys.push('N:'+nq);
+  var m=/come si dice\s*«([^»]+)»/i.exec(q) || /come si dice\s*[“"]([^”"]+)[”"]/i.exec(q);
+  if(m){
+   var ev=normKey(m[1]);
+   if(ev) keys.push('E:'+ev);
+   ['the ','a ','an '].forEach(function(art){ if(ev.indexOf(art)===0){ var ev2=ev.slice(art.length); if(ev2) keys.push('E:'+ev2); } });
+  }
+  return keys;
+ }
+ function hasUsedTarget(cl, usedT){
+  return targetKeys(cl).some(function(k){ return usedT[k]; });
+ }
+ function markTargets(cl, usedT){
+  targetKeys(cl).forEach(function(k){ usedT[k]=1; });
+ }
+
+
  function pickSpread(earlier, n){
   if(n<=0)return [];
   var bags={};
@@ -89,7 +148,7 @@
   '2':{cat:'La mia vita',q:'Come si dice «I like to eat pizza with my friends»?',a:'Mi piace mangiare la pizza con i miei amici',h:'',lv:'2'},
   '3':{cat:'I tempi',q:'«Quando ero piccolo/a, io ____ (giocare) in giardino.»',a:'giocavo',h:'Imperfetto for a past habit.',lv:'3'},
   '4':{cat:'Dante',q:'Come si chiama il poema di Dante diviso in Inferno, Purgatorio e Paradiso?',a:'la Divina Commedia',h:'Dante Alighieri.',lv:'4'},
-  'ap':{cat:'Storia italiana',q:'Il 2 giugno 1946 quale forma di Stato prevalse, e quale festa nazionale ricorda quella data?',a:'la Repubblica; la Festa della Repubblica',h:'2 giugno = Festa della Repubblica.',lv:'ap'}
+  'ap':{cat:'Storia italiana',q:'Il 2 giugno 1946 quale forma di Stato prevalse, e quale festa nazionale ricorda quella data?',a:'la Repubblica; la Festa della Repubblica',h:'Italy’s national holiday falls on the second of June, the day the form of government was chosen.',lv:'ap'}
  };
 
  function toClue(cl){
@@ -104,34 +163,52 @@
  function bandOf(c){
   var d=parseInt(c && c.diff,10); if(!d||d<1)d=2; if(d>5)d=5; return d;
  }
- function pickClimb(bag, playLv, still){
+ function pickClimb(bag, playLv, still, usedT){
   // One clue per difficulty band when possible, so 100→500 actually climbs.
+  // Skip clues whose target word/answer is already on the board, and vary question styles.
+  usedT=usedT||{};
   var bands={1:[],2:[],3:[],4:[],5:[]};
   (bag||[]).forEach(function(c){ bands[bandOf(c)].push(c); });
   [1,2,3,4,5].forEach(function(d){ bands[d]=shuffle(bands[d]); });
-  function takePref(list, used){
-   var i,c;
-   if(still.cur>0){
-    for(i=0;i<list.length;i++){ c=list[i]; if(!used[c.id] && c.lv===playLv){ still.cur--; return c; } }
+  function takePref(list, used, lastStyle, allowUsedTarget){
+   var passes=[
+    function(c){ return !used[c.id] && !hasUsedTarget(c, usedT) && lastStyle && styleOf(c.q)!==lastStyle; },
+    function(c){ return !used[c.id] && !hasUsedTarget(c, usedT); },
+    function(c){ return !used[c.id] && allowUsedTarget; }
+   ];
+   var p,i,c;
+   for(p=0;p<passes.length;p++){
+    if(still.cur>0){
+     for(i=0;i<list.length;i++){ c=list[i]; if(passes[p](c) && c.lv===playLv){ still.cur--; return c; } }
+    }
+    if(still.old>0){
+     for(i=0;i<list.length;i++){ c=list[i]; if(passes[p](c) && c.lv!==playLv){ still.old--; return c; } }
+    }
+    for(i=0;i<list.length;i++){ c=list[i]; if(passes[p](c)) return c; }
    }
-   if(still.old>0){
-    for(i=0;i<list.length;i++){ c=list[i]; if(!used[c.id] && c.lv!==playLv){ still.old--; return c; } }
-   }
-   for(i=0;i<list.length;i++){ c=list[i]; if(!used[c.id]) return c; }
    return null;
   }
-  var chosen=[], used={};
+  var chosen=[], used={}, lastStyle='';
   [1,2,3,4,5].forEach(function(d){
    if(chosen.length>=5)return;
-   var c=takePref(bands[d], used);
-   if(c){ chosen.push(c); used[c.id]=1; }
+   var c=takePref(bands[d], used, lastStyle, false);
+   if(c){ chosen.push(c); used[c.id]=1; markTargets(c, usedT); lastStyle=styleOf(c.q); }
   });
   if(chosen.length<5){
    var rest=bag.filter(function(c){ return !used[c.id]; }).sort(function(a,b){ return bandOf(a)-bandOf(b); });
    rest.forEach(function(c0){
     if(chosen.length>=5)return;
-    var c=takePref([c0], used);
-    if(c){ chosen.push(c); used[c.id]=1; }
+    var c=takePref([c0], used, lastStyle, false);
+    if(c){ chosen.push(c); used[c.id]=1; markTargets(c, usedT); lastStyle=styleOf(c.q); }
+   });
+  }
+  // last resort: fill the column even if a target repeats, rather than leave a hole
+  if(chosen.length<5){
+   var rest2=bag.filter(function(c){ return !used[c.id]; }).sort(function(a,b){ return bandOf(a)-bandOf(b); });
+   rest2.forEach(function(c0){
+    if(chosen.length>=5)return;
+    var c=takePref([c0], used, lastStyle, true);
+    if(c){ chosen.push(c); used[c.id]=1; markTargets(c, usedT); lastStyle=styleOf(c.q); }
    });
   }
   chosen.sort(function(a,b){ return bandOf(a)-bandOf(b); });
@@ -197,6 +274,7 @@
   }
 
   var used={};
+  var usedT={};
   picked.forEach(function(c){ used[c.id]=1; });
   var stillNeedCur=nCur, stillNeedOld=nOld;
   function takeFrom(list, wantLv, n, chosen){
@@ -213,12 +291,20 @@
   var cats=catNames.map(function(name){
    var bag=(bags[name]||[]).slice();
    var still={ cur:stillNeedCur, old:stillNeedOld };
-   var chosen=pickClimb(bag, playLv, still);
+   var chosen=pickClimb(bag, playLv, still, usedT);
    stillNeedCur=still.cur; stillNeedOld=still.old;
    while(chosen.length<5){
-    var fill=pool.filter(function(c){ return !chosen.some(function(x){return x.id===c.id;}); })[0];
+    var lastStyle=chosen.length?styleOf(chosen[chosen.length-1].q):'';
+    var fill=pool.filter(function(c){
+     return !chosen.some(function(x){return x.id===c.id;}) && !hasUsedTarget(c, usedT) && styleOf(c.q)!==lastStyle;
+    })[0] || pool.filter(function(c){
+     return !chosen.some(function(x){return x.id===c.id;}) && !hasUsedTarget(c, usedT);
+    })[0] || pool.filter(function(c){
+     return !chosen.some(function(x){return x.id===c.id;});
+    })[0];
     if(!fill)break;
     chosen.push(fill);
+    markTargets(fill, usedT);
    }
    chosen.forEach(function(c){ used[c.id]=1; });
    return { name:name, clues:chosen.map(toClue) };
@@ -226,9 +312,10 @@
 
   // If we somehow have fewer than 6 cats, pad with generic leftovers
   while(cats.length<6){
-   var leftovers=pool.filter(function(c){ return !used[c.id]; }).slice(0,5);
+   var leftovers=pool.filter(function(c){ return !used[c.id] && !hasUsedTarget(c, usedT); }).slice(0,5);
+   if(leftovers.length<5) leftovers=pool.filter(function(c){ return !used[c.id]; }).slice(0,5);
    if(!leftovers.length)break;
-   leftovers.forEach(function(c){ used[c.id]=1; });
+   leftovers.forEach(function(c){ used[c.id]=1; markTargets(c, usedT); });
    cats.push({ name:'Ripasso', clues:leftovers.map(toClue) });
   }
 
@@ -538,6 +625,7 @@
   reader.readAsText(f);
  }
 
+ g.IGQTargets={ keys:targetKeys, styleOf:styleOf, hasUsed:hasUsedTarget, mark:markTargets, norm:normKey };
  g.IGQLevels={
   courses:courses, short:short, label:label, rank:rank,
   currentPick:currentPick, setPick:setPick,
