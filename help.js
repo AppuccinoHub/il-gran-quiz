@@ -194,7 +194,9 @@
   };
   var blob=norm(q+' '+a);
   var bag=[];
-  var english=/^[A-Za-z][A-Za-z \-'’]*$/.test(a.trim()) && !/[àèéìòù]/.test(a) && !/\b(il|lo|la|gli|le|un|una|sono|ho|ciao|mi|ti)\b/i.test(a);
+  // Only use English fillers when the clue actually asks for an English meaning.
+  var meaningQ=/che cosa significa|what does|in inglese|in english/i.test(q||'');
+  var english=meaningQ && /^[A-Za-z][A-Za-z \-'’?!]*$/.test(a.trim()) && !/[àèéìòù]/.test(a) && !/\b(il|lo|la|gli|le|un|una|sono|ho|ciao|mi|ti)\b/i.test(a);
   if(english) bag=['home','house','school','family','today','yesterday','book','friend','morning','bread','water','Italy','Rome'];
   else if(/pizza|pasta|cibo|mang|colazione|pranzo|cena|gelato|pane|latte/.test(blob)) bag=pool.food;
   else if(/scuol|aula|professor|libro|penna|quaderno|banco|zaino|materia|lezione/.test(blob)) bag=pool.school;
@@ -276,7 +278,8 @@
   out=uniq(out, a);
   if(out.length<3 && !vocab && a.trim().length>3) out=out.concat(meaningTraps(q,a));
   out=uniq(out, a);
-  var fallback=['essere','avere','andare','ho','sono','mi piace','ti piace','ieri','oggi'];
+  var fallback=['la pizza','il pane','la scuola','la famiglia','oggi','ieri','andare','avere'];
+  if(/^(il|lo|la|l['’]|i|gli|le|un|uno|una)\s+/i.test(a.trim())) fallback=['il pane','la pizza','il libro','la casa','il caffè'];
   if(a.trim().length<=3) fallback=['a','in','di','da','con','per','su','e','è','ha'];
   fallback.forEach(function(x){ if(out.length>=3)return; if(!same(x,a)) out.push(x); });
   return out.slice(0,3);
