@@ -189,6 +189,27 @@ body.live-mode #buzzDock{display:none} /* order is shown on the big stage now */
 .live-pdlg{width:min(560px,100%);background:#0d2260}
 body.live-mode #stuBtn{display:none !important}
 
+/* Back to board must stay reachable, even on a short projector screen */
+#doneClue,#nobodyBtn.btn{font-size:clamp(20px,2.6vw,34px);padding:16px 32px;min-height:56px;align-items:center}
+#clue.on{display:flex;flex-direction:column;overflow:hidden}
+#clueBody{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+#clueDock{flex:none;background:rgba(6,15,54,.94);padding:8px 8px 10px;border-top:1px solid #2c4296;z-index:5}
+#clueNav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;padding:4px 0 0}
+.team-award{width:min(980px,100%);margin:8px auto 4px;text-align:center}
+.team-award-kicker{font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);margin-bottom:8px}
+.team-award-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:6px 0}
+.team-award-row .tn{font-family:'Oswald',sans-serif;font-size:clamp(20px,2.4vw,32px);min-width:8ch;text-align:right;color:var(--gold)}
+.team-award-row .btn{width:auto;min-width:148px;font-size:clamp(16px,1.8vw,22px);padding:12px 18px}
+.team-award-row.is-out{opacity:.45}
+.play-mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+@media(max-width:700px){.play-mode{grid-template-columns:1fr}}
+.mode-pick{display:block;text-decoration:none;text-align:left;background:rgba(255,255,255,.05);border:2px solid #2c4296;border-radius:14px;padding:12px 14px;color:var(--ink);font-family:inherit;cursor:pointer}
+.mode-pick b{display:block;font-size:18px;color:var(--gold);margin-bottom:4px}
+.mode-pick span{display:block;font-size:14px;color:var(--mute);font-weight:700;line-height:1.35}
+.mode-pick[aria-current="true"]{border-color:var(--gold);background:rgba(246,199,68,.14);box-shadow:0 0 0 2px rgba(246,199,68,.25)}
+
+
+
 
 .course-field{margin-bottom:14px}
 .course-picks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -247,11 +268,10 @@ html,body{height:100%}
   #stuSetup .card .course-field,
   #stuSetup .card .stu-start,
   #stuSetup .card .how{grid-column:1/-1}
-  #clue.on{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;gap:6px 20px;overflow:hidden}
-  #clue .chead{grid-column:1/-1}
-  #clue .ctext{grid-column:1;grid-row:2;min-height:0}
-  #clue .help,#clue .typebox,#clue .cans,#clue .result{grid-column:2}
-  #clue .cfoot{grid-column:1/-1;margin-top:4px}
+  #clue.on{display:flex;flex-direction:column;overflow:hidden}
+  #clue .ctext{min-height:0}
+  #clue .buzz-stage{margin:4px auto 6px;padding:8px 16px 10px}
+  #clue .buzz-stage-team{font-size:clamp(32px,6vh,72px)}
 }
 @media (min-width:1100px) and (min-height:801px){
   #stuSetup .card{width:min(980px,100%)}
@@ -263,13 +283,17 @@ html,body{height:100%}
 <div class="tri"></div>
 
 <section class="screen on" id="setup">
-  <h1>Il Gran Quiz<br><small style="font-size:.45em">PROJECTED GAME</small></h1>
-  <div class="sub">Projected game · students call out answers, you click</div>
+  <h1>Il Gran Quiz<br><small id="setupKind" style="font-size:.45em">NO STUDENT SIGN-IN</small></h1>
+  <div class="sub" id="setupSub">No student sign-in: I run it · you pick the clues and keep score</div>
   <p class="show-link-row" style="margin:0 auto 14px;width:min(620px,100%);display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
     <button type="button" class="btn" id="showStuLink">Show students the link</button>
     <button type="button" class="btn ghost" id="musicBtnSetup">Play Jeopardy music</button>
   </p>
   <div class="card">
+    <div class="play-mode" id="playModeBox">
+      <a class="mode-pick" id="modeHost" href="teacher.html" aria-current="true"><b>No student sign-in: I run it</b><span>Students do not join on a device. You pick the tiles, reveal the answer, and award or take away points yourself.</span></a>
+      <a class="mode-pick" id="modeLive" href="teacher.html?live=1"><b>Students join and buzz</b><span>Students open the game on a Chromebook or phone, pick a team, and buzz in. You still award the points.</span></a>
+    </div>
     <div class="field"><label for="boardSel">Choose a board</label><select id="boardSel"></select></div>
     <div class="field"><label for="rotSel">Which clues?</label><select id="rotSel"><option value="rotate" selected>Rotate: different clues each game</option><option value="fixed">Fixed: same clues every time</option></select></div>
     <div class="field"><label for="nTeams">How many teams?</label>
@@ -296,9 +320,9 @@ html,body{height:100%}
       <b>How to play</b>
       <ol>
         <li>Pick a board, a difficulty and your teams, then press Start.</li>
-        <li>The team marked UP NOW picks a tile. Only that team answers.</li>
-        <li>Click the answer the students call out. The game checks it and adds the points. On harder tiles there are no choices at first: students call out the answer, you press Show answer, then Correct or Not correct. Show word bank (\u221215% by default) gives choices to click instead. You can change the hint and word-bank percentages in setup.</li>
-        <li>If a team misses, the next team can try to steal (one try each; on tap tiles only while a wrong choice is still hidden).</li>
+        <li>You pick a tile. Students call out the answer. Use the big team buttons to give points or mark a team wrong. A hint or word bank takes a percentage off that team's points.</li>
+        <li>On harder tiles, press Show answer if you want to see it first. If every team misses, the answer stays on screen and you press Back to board.</li>
+        <li>Undo last tile puts the last question back on the board and reverses those points.</li>
         <li>A hint costs 25% and a word bank costs 15% (you can change those percentages in setup).</li>
         <li>When the board is done, press Finish game.</li>
       </ol>
@@ -352,6 +376,7 @@ html,body{height:100%}
     <div class="acts">
       <button class="btn small ghost" id="soundBtn">Sound: on</button>
       <button type="button" class="btn small ghost" id="musicBtn">Play Jeopardy music</button>
+      <button class="btn small ghost" id="undoLastBtn" style="display:none">Undo last tile</button>
       <button class="btn small ghost" id="tBtn">Teacher</button>
       <button class="btn small" id="finalBtn">Finish game</button>
       <button class="btn small ghost" id="editBtn" style="display:none">Edit clues</button>
@@ -363,6 +388,7 @@ html,body{height:100%}
 </section>
 
 <div id="clue" role="dialog" aria-modal="true" aria-label="Clue">
+  <div id="clueBody">
   <div class="chead">
     <div><div class="tag" id="clueTag"></div><div class="who" id="clueWho"></div></div>
     <div class="timer" id="cTimer"><div class="bar"><i id="cBar"></i></div><div class="tnum" id="cNum">45</div>
@@ -381,16 +407,22 @@ html,body{height:100%}
   <div class="typebox" id="typeBox" style="display:none"><input id="typeIn" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type your answer"><button class="btn" id="typeBtn">Check</button></div>
   <div class="cans hid" id="clueAns"></div>
   <div class="result" id="clueRes"></div>
+  </div>
+  <div id="clueDock">
+  <div id="teamAward" class="team-award" style="display:none"></div>
   <div class="cfoot" id="judge">
     <button class="btn green big" id="okBtn">Correct</button>
     <button class="btn redb big" id="noBtn">Not correct</button>
     <button class="btn ghost" id="revealBtn">Show answer (Space)</button>
   </div>
-  <div class="cfoot">
+  <div class="cfoot" id="clueNav">
     <button class="btn ghost" id="cancelClue" style="display:none">Skip tile (0 points)</button>
     <button type="button" class="btn small ghost" id="musicBtnClue">Play Jeopardy music</button>
     <button class="btn small ghost" id="tBtn2">Teacher</button>
-    <button class="btn" id="doneClue" style="display:none">Back to board</button>
+    <button class="btn ghost" id="undoClueBtn" style="display:none">Undo</button>
+    <button class="btn big" id="nobodyBtn" style="display:none">No one buzzed — show the answer</button>
+    <button class="btn big back-board" id="doneClue" style="display:none">Back to board</button>
+  </div>
   </div>
 </div>
 
@@ -925,6 +957,11 @@ function renderScore(){
   s.appendChild(d);
  });
  if(window.IGQLive&&IGQLive.wanted())IGQLive.push();
+ var ul=$('#undoLastBtn');
+ if(ul){
+  var can=state&&state.mode!=='student'&&state.log&&state.log.length&&!(cur&&!cur.resolved);
+  ul.style.display=can?'inline-block':'none';
+ }
 }
 $('#editBtn').addEventListener('click',function(){openEditor('boardscr',state.board);});
 $('#newBtn').addEventListener('click',function(){
@@ -996,7 +1033,71 @@ function requestHelp(kind){
  ensureCurHelp();
  var cost=helpCost();
  if(kind==='hint'&&!cur.hintOn){if(cost)cur.pen=(cur.pen||0)+hintPct();showHint();updateButtons();}
- if(kind==='bank'&&!cur.bankOn){if(cost)cur.pen=(cur.pen||0)+bankPct();if(!cur.stu&&!(window.IGQLive&&IGQLive.wanted())){cur.stu=true;$('#judge').style.display='none';}showBank();updateButtons();}
+ if(kind==='bank'&&!cur.bankOn){if(cost)cur.pen=(cur.pen||0)+bankPct();if(!cur.stu&&!(window.IGQLive&&IGQLive.wanted())&&!isTeacherRun()){cur.stu=true;$('#judge').style.display='none';}showBank();updateButtons();}
+}
+function isTeacherRun(){return !!(state&&state.mode!=='student'&&!(window.IGQLive&&IGQLive.wanted()));}
+function paintTeamAward(){
+ var box=$('#teamAward');if(!box)return;
+ if(!cur||!isTeacherRun()||cur.resolved){box.style.display='none';box.innerHTML='';return;}
+ cur.triedTeams=cur.triedTeams||{};
+ var p=cur.stealing||cur.retried?stealPts():pts();
+ var rows=state.teams.map(function(tm,i){
+  var out=!!cur.triedTeams[i];
+  return '<div class="team-award-row'+(out?' is-out':'')+'" data-team="'+i+'">'+
+   '<span class="tn"></span>'+
+   (out?'<span class="hint">Already tried</span>':
+    '<button type="button" class="btn green" data-award="ok" data-team="'+i+'">Correct  +'+p+'</button>'+
+    '<button type="button" class="btn redb" data-award="no" data-team="'+i+'">Wrong</button>')+
+   '</div>';
+ }).join('');
+ box.innerHTML='<div class="team-award-kicker">Award points to a team</div>'+rows;
+ Array.prototype.forEach.call(box.querySelectorAll('.tn'),function(n,i){n.textContent=state.teams[i].name;});
+ box.style.display='block';
+}
+function awardTeam(ti,correct){
+ if(!cur||cur.resolved)return;
+ ti=+ti;if(!(ti>=0&&ti<state.teams.length))return;
+ cur.triedTeams=cur.triedTeams||{};
+ if(cur.triedTeams[ti])return;
+ if(correct){
+  var p=cur.stealing||cur.retried?stealPts():pts();
+  award(ti,p);sndOk();
+  finishClue(teamName(ti)+' +'+p+helpNote(),'ok');
+  return;
+ }
+ cur.triedTeams[ti]=true;
+ if(state.penalty){var pen=VALUES[cur.r];award(ti,-pen);}
+ sndNo();
+ var left=state.teams.some(function(tm,i){return !cur.triedTeams[i];});
+ if(!state.steal||!left){
+  finishClue('Nobody got it. The answer is above.','no');
+  return;
+ }
+ cur.stealing=true;cur.retried=true;
+ $('#clueWho').textContent='Award another team';
+ var rs=$('#clueRes');rs.textContent='Wrong. You can award another team.';rs.className='result no';
+ paintTeamAward();persist();renderScore();
+}
+function undoOpenClue(){
+ if(!cur||!cur.awards||!cur.awards.length)return;
+ cur.awards.forEach(function(a){state.teams[a.t].score-=a.d;});
+ cur.awards=[];cur.resolved=false;cur.triedTeams={};cur.stealing=false;cur.retried=false;
+ $('#clueRes').textContent='Points undone. Award a team, or go back to the board.';
+ $('#clueRes').className='result';
+ $('#doneClue').style.display='inline-flex';
+ $('#undoClueBtn').style.display='none';
+ $('#revealBtn').disabled=false;
+ paintTeamAward();
+ if(isTeacherRun()){$('#judge').style.display='flex';}
+ persist();renderScore();
+}
+function undoLastTile(){
+ if(!state||!state.log||!state.log.length||(cur&&!cur.resolved))return;
+ var e=state.log.pop();
+ e.awards.forEach(function(a){state.teams[a.t].score-=a.d;});
+ delete state.used[e.key];state.turn=e.prevTurn;
+ persist();renderBoard();
+ var msg=$('#tMsg');if(msg)msg.textContent='Last tile undone. The tile is back on the board.';
 }
 function openClue(c,r){
  var stu=true,cl=clueAt(c,r);
@@ -1004,7 +1105,7 @@ function openClue(c,r){
  var who=state.mode==='student'?state.players[state.pturn]:state.teams[state.turn].name;
  cur={c:c,r:r,cl:cl,stu:stu,awards:[],stealQueue:[],stealing:false,helps:0,hintOn:false,bankOn:false,resolved:false,retried:false,fill:/___/.test(cl.q),bankOrder:shuffle([cl.a].concat(cl.w||[]))};
  cur.typed=r>freeRow();
- cur.stu=(state.mode==='student')||(!cur.typed&&!(window.IGQLive&&IGQLive.wanted()));
+ cur.stu=(state.mode==='student');cur.triedTeams={};
  $('#clueTag').textContent=B().cats[c].name+' \u00b7 '+VALUES[r];
  var badge=$('#clueSrcBadge');
  if(!badge){badge=el('span','clue-badge');badge.id='clueSrcBadge';var tag=$('#clueTag');tag.parentNode.insertBefore(badge,tag.nextSibling);}
@@ -1015,8 +1116,14 @@ function openClue(c,r){
  $('#clueAns').textContent=cl.a;$('#clueAns').classList.add('hid');$('#clueRes').textContent='';$('#clueRes').className='result';
  $('#hintBox').style.display='none';$('#bank').style.display='none';
  $('#typeBox').style.display='none';$('#typeIn').value='';
- $('#judge').style.display=(window.IGQLive&&IGQLive.wanted())?'none':((cur.stu)?'none':'flex');$('#okBtn').disabled=false;$('#noBtn').disabled=false;$('#revealBtn').disabled=false;
+ $('#judge').style.display=(window.IGQLive&&IGQLive.wanted())?'none':((cur.stu)?'none':'flex');
+ $('#okBtn').disabled=false;$('#noBtn').disabled=false;$('#revealBtn').disabled=false;
+ $('#okBtn').style.display=isTeacherRun()?'none':'';
+ $('#noBtn').style.display=isTeacherRun()?'none':'';
  $('#doneClue').style.display='none';$('#cancelClue').style.display='none';
+ $('#nobodyBtn').style.display='none';$('#undoClueBtn').style.display='none';
+ paintTeamAward();
+
  if(r<=freeRow()){if(cl.w.length)showBank();if(cl.h&&!cur.hintOn)showHint();}
  if(cur.typed&&state.mode==='student')$('#typeBox').style.display='flex';
  updateButtons();
@@ -1029,6 +1136,7 @@ function openClue(c,r){
 function revealClue(){
  if(!cur)return;$('#clueAns').classList.remove('hid');$('#revealBtn').disabled=true;ct.stop();
  [].forEach.call($('#bank').querySelectorAll('.chip'),function(c){if(c.dataset.w===cur.cl.a)c.classList.add('right');});
+ if(!cur.resolved) $('#doneClue').style.display='inline-flex';
 }
 function resolve(correct){
  if(!cur||cur.resolved)return;cur.resolved=true;
@@ -1046,9 +1154,15 @@ function finishClue(msg,cls){
  cur.resolved=true;cur.stealing=false;
  revealClue();ct.stop();$('#judge').style.display='none';
  var res=$('#clueRes');res.textContent=msg;res.className='result '+cls;
+ var who=$('#clueWho');if(who)who.textContent='Answered';
  $('#hintBtn').style.display='none';$('#bankBtn').style.display='none';$('#typeBox').style.display='none';
- $('#cancelClue').style.display='none';$('#doneClue').style.display='inline-block';$('#doneClue').focus();
+ $('#cancelClue').style.display='none';
+ var nobody=$('#nobodyBtn');if(nobody)nobody.style.display='none';
+ var ta=$('#teamAward');if(ta)ta.style.display='none';
+ var done=$('#doneClue');done.style.display='inline-flex';done.classList.add('big','back-board');done.focus();
+ var undo=$('#undoClueBtn');if(undo)undo.style.display=(cur.awards&&cur.awards.length)?'inline-flex':'none';
  persist();renderScore();
+ if(window.IGQLive&&IGQLive.wanted())IGQLive.onResolved();
 }
 function stealOpen(){if(cur.typed)return true;var left=[].filter.call($('#bank').querySelectorAll('.chip'),function(c){return !c.classList.contains('wrong');}).length;return left>=2;}
 function stealPts(){var p=pts();return state.stealPct==='full'?p:Math.max(25,Math.round(p*0.5/5)*5);}
@@ -1070,6 +1184,10 @@ function startSteal(timeout){
   IGQLive.markTried(lived!=null?lived:state.turn);
   var q=IGQLive.stealQueue();
   if(!q.length){
+   if(!IGQLive.anyoneLeft()){
+    finishClue((timeout?'Time is up. ':'Nobody got it. ')+'The answer is above.','no');
+    return;
+   }
    cur.retried=true;sndNo();IGQLive.reopenExceptTried();
    $('#clueWho').textContent='Buzzing is open again';
    var rs=$('#clueRes');rs.textContent=(timeout?'Time is up. ':'Wrong. ')+'Other teams can buzz.';rs.className='result no';
@@ -1087,6 +1205,9 @@ function startSteal(timeout){
 function stuDone(correct,timeout){
  if(!cur||cur.resolved)return;
  var cls=state.mode!=='student';
+ if(window.IGQLive&&IGQLive.active()&&IGQLive.answeringTeam()==null&&!cur.stealing){
+  sndNo();finishClue((timeout?'Time is up. ':'Nobody buzzed. ')+'The answer is above.','no');return;
+ }
  if(cls&&cur.stealing){
   if(correct){var sp=stealPts();award(cur.stealIdx,sp);sndOk();finishClue(teamName(cur.stealIdx)+' steals it! +'+sp+helpNote(),'ok');return;}
   if(cur.stealQueue.length&&stealOpen()){sndNo();nextStealer((timeout?'Time is up. ':'Wrong. ')+'Next team is answering.');return;}
@@ -1131,6 +1252,14 @@ $('#noBtn').addEventListener('click',function(){if(cur&&!cur.resolved)stuDone(fa
 $('#hintBtn').addEventListener('click',function(){requestHelp('hint');});
 $('#bankBtn').addEventListener('click',function(){requestHelp('bank');});
 $('#doneClue').addEventListener('click',function(){closeClue(true);});
+$('#nobodyBtn').addEventListener('click',function(){if(cur&&!cur.resolved)finishClue('Nobody buzzed. The answer is above.','no');});
+$('#undoClueBtn').addEventListener('click',function(){undoOpenClue();});
+$('#undoLastBtn').addEventListener('click',function(){undoLastTile();});
+var awardBox=$('#teamAward');
+if(awardBox) awardBox.addEventListener('click',function(e){
+ var b=e.target.closest('[data-award]');if(!b)return;
+ awardTeam(b.getAttribute('data-team'), b.getAttribute('data-award')==='ok');
+});
 $('#cTog').addEventListener('click',function(){ct.toggle();});
 $('#cRst').addEventListener('click',function(){ct.reset();ct.start();});
 document.addEventListener('keydown',function(e){
@@ -1383,6 +1512,11 @@ if(window.IGQLevels){
  if(bb)bb.addEventListener('click',function(){IGQLevels.openEditor('setup');});
 }
 if(window.IGQLive&&IGQLive.wanted()){
+ var mh=document.getElementById('modeHost'),ml=document.getElementById('modeLive');
+ if(mh)mh.removeAttribute('aria-current');
+ if(ml)ml.setAttribute('aria-current','true');
+ var sk=document.getElementById('setupKind');if(sk)sk.textContent='LIVE CLASS';
+ var ss=document.getElementById('setupSub');if(ss)ss.textContent='Students join on their devices and buzz in';
  IGQLive.attach({
   getState:function(){return state;},
   getCur:function(){return cur;},

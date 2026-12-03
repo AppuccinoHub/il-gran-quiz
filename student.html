@@ -102,6 +102,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 .helpbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .cans{text-align:center;font-family:'Oswald',sans-serif;font-size:clamp(26px,4vw,54px);color:var(--gold);min-height:1.3em;margin:6px 0}
 .cans.hid{visibility:hidden}
+#doneClue{font-size:clamp(20px,2.6vw,34px);padding:16px 32px;min-height:56px}
 .cfoot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .result{text-align:center;font-family:'Oswald',sans-serif;font-size:clamp(22px,3vw,40px);min-height:1.2em;margin-top:6px}
 .result.ok{color:#7dffb0}.result.no{color:#ffb4b9}
@@ -193,7 +194,7 @@ html,body{height:100%}
   #stuSetup .card .stu-start,
   #stuSetup .card .err,
   #stuSetup .card .how{grid-column:1/-1}
-  #clue.on{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;gap:6px 20px;overflow:hidden}
+  #clue.on{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;gap:6px 20px;overflow:auto}
   #clue .chead{grid-column:1/-1}
   #clue .ctext{grid-column:1;grid-row:2;min-height:0}
   #clue .help,#clue .typebox,#clue .cans,#clue .result{grid-column:2}
@@ -327,7 +328,7 @@ html,body{height:100%}
   <div class="cfoot">
     <button class="btn ghost" id="cancelClue" style="display:none">Skip tile (0 points)</button>
     <button class="btn small ghost" id="tBtn2">Teacher</button>
-    <button class="btn" id="doneClue" style="display:none">Back to board</button>
+    <button class="btn big" id="doneClue" style="display:none">Back to board</button>
   </div>
 </div>
 
@@ -960,7 +961,7 @@ function resolve(correct){
  if(correct){var p=pts();team.score+=p;res.textContent=team.name+' +'+p;res.className='result ok';sndOk();}
  else{if(state.penalty){team.score-=VALUES[cur.r];res.textContent=team.name+' \u2212'+VALUES[cur.r];}else res.textContent='Not this time. Next team is up.';res.className='result no';sndNo();}
  $('#judge').style.display='none';$('#hintBtn').style.display='none';$('#bankBtn').style.display='none';
- $('#cancelClue').style.display='none';$('#doneClue').style.display='inline-block';$('#doneClue').focus();
+ $('#cancelClue').style.display='none';$('#doneClue').style.display='inline-flex';$('#doneClue').classList.add('big');$('#doneClue').focus();
  persist();renderScore();
 }
 function norm(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2019'`\u00ab\u00bb"\u201c\u201d.,!?;:]/g,'').replace(/\s+/g,' ').trim();}
@@ -969,8 +970,9 @@ function finishClue(msg,cls){
  cur.resolved=true;cur.stealing=false;
  revealClue();ct.stop();$('#judge').style.display='none';
  var res=$('#clueRes');res.textContent=msg;res.className='result '+cls;
+ var who=$('#clueWho');if(who)who.textContent='Answered';
  $('#hintBtn').style.display='none';$('#bankBtn').style.display='none';$('#typeBox').style.display='none';
- $('#cancelClue').style.display='none';$('#doneClue').style.display='inline-block';$('#doneClue').focus();
+ $('#cancelClue').style.display='none';$('#doneClue').style.display='inline-flex';$('#doneClue').classList.add('big');$('#doneClue').focus();
  persist();renderScore();
 }
 function stealOpen(){if(cur.typed)return true;var left=[].filter.call($('#bank').querySelectorAll('.chip'),function(c){return !c.classList.contains('wrong');}).length;return left>=2;}

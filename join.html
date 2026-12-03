@@ -316,7 +316,7 @@ function render(){
    var tried=st.buzz&&st.buzz.tried||[];
    var iTried=tried.some(function(ti){return +ti===+s.team;});
    if(st.clue.resolved){
-    setBuzz('done', answering&&answering.teamName?('Answered · '+answering.teamName):'Answered');
+    setBuzz('done', 'Answered');
    }else if(myI===0||(answering&&answering.name&&answering.name.toLowerCase()===String(s.name).toLowerCase())||(myTeamFirst&&myI===0)){
     setBuzz('first', "You're first! Answer now");
    }else if(answering&&answering.teamName){

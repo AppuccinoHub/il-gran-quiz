@@ -174,6 +174,8 @@ function answeringTeam(){
  return host.order[0].team;
 }
 function answeringLabel(){
+ var c=cur();
+ if(c&&c.resolved)return 'Answered';
  var st=state();var ti=answeringTeam();
  if(ti==null||!st)return host.buzzOpen?'Buzzing is open':'Waiting for a question';
  var p=host.order.filter(function(o){return o.team===ti;})[0];
@@ -190,6 +192,13 @@ function remainingTeams(){
  });
  return q;
 }
+function untriedTeams(){
+ var st=state();if(!st)return [];
+ var q=[];
+ for(var i=0;i<st.teams.length;i++) if(!host.tried[i]) q.push(i);
+ return q;
+}
+function anyoneLeft(){return untriedTeams().length>0;}
 
 function findPlayer(name,allowDisconnected){
  var k=normName(name);
@@ -554,6 +563,10 @@ function paintBuzzStage(){
   judge.style.display=show?'flex':'none';
   judge.classList.toggle('live-judge', true);
  }
+ var nobody=document.getElementById('nobodyBtn');
+ if(nobody){nobody.style.display=(open && !resolved)?'inline-flex':'none';}
+ var done=document.getElementById('doneClue');
+ if(done && resolved){done.style.display='inline-flex';done.classList.add('big','back-board');}
  if(ok&&!resolved){
   var extra='';
   try{if(api&&api.pointsLabel){var n=api.pointsLabel();if(n)extra='  +'+n;}}catch(e){}
@@ -649,13 +662,15 @@ function injectChrome(){
   var dock=el('div');dock.id='buzzDock';dock.className='buzz-dock';
   dock.innerHTML='<div class="buzz-head"><span class="buzz-state">Waiting for a question</span></div><ol class="buzz-list"></ol>';
   var foot=clue.querySelector('.cfoot');
-  if(foot)clue.insertBefore(dock,foot);else clue.appendChild(dock);
+  if(foot&&foot.parentNode)foot.parentNode.insertBefore(dock,foot);else clue.appendChild(dock);
   if(!document.getElementById('buzzStage')){
    var stage=el('div');stage.id='buzzStage';stage.className='buzz-stage';stage.style.display='none';
    stage.innerHTML='<div class="buzz-stage-kicker"></div><div class="buzz-stage-team"></div><div class="buzz-stage-sub"></div><div class="buzz-stage-order"></div>';
    var head=clue.querySelector('.chead');
-   if(head&&head.nextSibling)clue.insertBefore(stage,head.nextSibling);
-   else clue.insertBefore(stage,clue.firstChild);
+   var parent=head&&head.parentNode?head.parentNode:clue;
+   if(head&&head.nextSibling)parent.insertBefore(stage,head.nextSibling);
+   else if(head)parent.appendChild(stage);
+   else parent.insertBefore(stage,parent.firstChild);
   }
  }
  var dlg=document.getElementById('livePlayersDlg');
@@ -817,6 +832,8 @@ g.IGQLive={
   stealQueue:remainingTeams,
   markTried:markTried,
   reopenExceptTried:reopenExceptTried,
+  anyoneLeft:anyoneLeft,
+  onResolved:function(){host.buzzOpen=false;host.buzzLocked=true;push();paintBuzzStage();},
   decorateTeam:decorateTeam,
   kick:kick,
   studentConnect:studentConnect,
